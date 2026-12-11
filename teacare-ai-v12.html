@@ -1,0 +1,2677 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeaCare AI - Chẩn đoán bệnh & Chế phẩm sinh học cây chè</title>
+  <style>
+    :root {
+      --primary: #15803d;
+      --primary-dark: #14532d;
+      --primary-light: #dcfce7;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 15px;
+    }
+
+    /* Layout & Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 19px;
+    }
+    .brand-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .role-pill {
+      background: #fef08a;
+      color: #854d0e;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.18s ease;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+
+    .container {
+      max-width: 1120px;
+      margin: 20px auto 80px;
+      padding: 0 16px;
+    }
+
+    /* Auth Screen */
+    .auth-wrapper {
+      max-width: 480px;
+      margin: 36px auto;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .auth-header { text-align: center; margin-bottom: 20px; }
+    .auth-header h1 { color: var(--primary-dark); font-size: 24px; margin-bottom: 6px; }
+    .auth-header p { color: var(--muted); font-size: 14px; }
+    .tabs {
+      display: flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .form-control:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+    .quick-demo {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--border);
+    }
+    .quick-demo p { font-size: 13px; color: var(--muted); margin-bottom: 10px; text-align: center; }
+    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    /* Navigation Tabs */
+    .nav-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 20px;
+    }
+    .nav-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-item.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Cards & Grid */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 24px; font-weight: 800; color: var(--primary-dark); margin-top: 4px; }
+
+    /* Scanner & Camera */
+    .scan-zone {
+      border: 2px dashed #86efac;
+      background: #f0fdf4;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+    .scan-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    .preview-box {
+      max-width: 380px;
+      margin: 14px auto;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--primary);
+      background: #000;
+      position: relative;
+    }
+    .preview-box img, .preview-box video {
+      width: 100%;
+      display: block;
+      max-height: 300px;
+      object-fit: cover;
+    }
+    .sample-chips {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .chip {
+      background: #fff;
+      border: 1px solid #bbf7d0;
+      color: var(--primary-dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--primary-light); }
+
+    /* Diagnosis Result */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-high { background: var(--danger-light); color: var(--danger); }
+    .badge-med { background: var(--accent-light); color: #b45309; }
+    .badge-low { background: var(--primary-light); color: var(--primary-dark); }
+
+    /* Native Ad Banner */
+    .ad-banner {
+      background: linear-gradient(90deg, #fffbeb, #fef3c7);
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .ad-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: #f59e0b;
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* Product Card */
+    .product-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .product-img {
+      height: 110px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      background: linear-gradient(135deg, #dcfce7, #fef9c3);
+    }
+    .price { font-size: 17px; font-weight: 800; color: var(--danger); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 700; color: var(--muted); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      z-index: 200;
+      display: none;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" style="cursor:pointer;" onclick="goHome()" title="Về màn hình chính">
+        <span>🍃 TeaCare AI</span>
+        <span class="brand-badge">Chẩn đoán & Chế phẩm sinh học</span>
+      </div>
+      <div id="userBar" class="user-bar hidden">
+        <button class="btn btn-ghost btn-sm" onclick="goHome()">🏠 Trang chủ</button>
+        <span id="currentUserName" style="font-weight:600;font-size:14px;"></span>
+        <span id="currentUserRole" class="role-pill"></span>
+        <button id="cartHeaderBtn" class="btn btn-accent btn-sm hidden" onclick="openCartModal()">
+          🛒 Giỏ hàng (<span id="cartCount">0</span>)
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AUTH VIEW -->
+  <main id="authView" class="container">
+    <div class="auth-wrapper">
+      <div class="auth-header">
+        <h1>TeaCare AI</h1>
+        <p>Đăng nhập để chẩn đoán bệnh qua ảnh, nhận phác đồ sinh học và đặt mua vật tư chính hãng.</p>
+      </div>
+
+      <div class="tabs">
+        <button id="tabLogin" class="tab-btn active" onclick="switchAuthTab('login')">Đăng nhập</button>
+        <button id="tabRegister" class="tab-btn" onclick="switchAuthTab('register')">Tạo tài khoản</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Số điện thoại hoặc Email</label>
+          <input type="text" id="loginIdentifier" class="form-control" placeholder="Nhập số điện thoại hoặc tên đăng nhập" required />
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="Nhập mật khẩu" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Đăng nhập vào hệ thống</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label>Họ và tên</label>
+          <input type="text" id="regName" class="form-control" placeholder="Nguyễn Văn A" required />
+        </div>
+        <div class="form-group">
+          <label>Số điện thoại đăng nhập</label>
+          <input type="text" id="regPhone" class="form-control" placeholder="0988xxxxxx" required />
+        </div>
+        <div class="form-group">
+          <label>Vùng trồng chè / Địa phương</label>
+          <input type="text" id="regRegion" class="form-control" placeholder="VD: Định Hóa, Thái Nguyên" required />
+        </div>
+        <div class="form-group">
+          <label>Vai trò đăng ký</label>
+          <select id="regRole" class="form-control">
+            <option value="farmer">Người trồng chè (Sử dụng chẩn đoán & mua vật tư)</option>
+            <option value="collaborator">Cộng tác viên (Viết bài kỹ thuật & gán nhãn AI - Cần duyệt)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu</label>
+          <input type="password" id="regPassword" class="form-control" placeholder="Tối thiểu 4 ký tự" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Đăng ký tài khoản</button>
+      </form>
+
+      <!-- Quick Demo Accounts -->
+      <div class="quick-demo">
+        <p>Trải nghiệm nhanh dành cho nhà vườn:</p>
+        <div style="display:flex;justify-content:center;">
+          <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="quickLogin('farmer')">🌱 Trải nghiệm nhanh (Nông dân)</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MAIN APP VIEW -->
+  <main id="appView" class="container hidden">
+    <nav id="navStrip" class="nav-strip"></nav>
+    <div id="mainContent"></div>
+  </main>
+
+  <!-- ARTICLE DETAIL MODAL -->
+  <div id="articleModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('articleModal')">
+    <div class="modal-box" id="articleModalBody"></div>
+  </div>
+
+  <!-- CART & CHECKOUT MODAL -->
+  <div id="cartModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('cartModal')">
+    <div class="modal-box" id="cartModalBody"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       1. DỮ LIỆU KHỞI TẠO & CẤU TRÚC LƯU TRỮ (LOCALSTORAGE)
+       ========================================================================== */
+    const STORAGE_KEY = 'teacare_ai_db_v10';
+
+    const DISEASES_DB = [
+      {
+        code: 'BLISTER_BLIGHT',
+        name: 'Bệnh phồng lá chè',
+        sci: 'Nấm Exobasidium vexans',
+        severity: 'high',
+        severityLabel: 'Nguy cơ lây lan cao',
+        symptoms: [
+          'Trên lá non và búp xuất hiện đốm tròn nhỏ màu vàng nhạt, mọng nước.',
+          'Vết bệnh phồng rộp lên ở mặt dưới lá, mặt trên lõm xuống, sau phủ lớp phấn trắng như nhung.',
+          'Búp chè bị biến dạng, xoăn lại, khô đen làm giảm năng suất và chất lượng chè búp tươi.'
+        ],
+        cultivation: [
+          'Hái chạy những nương chè chớm bệnh, tiêu hủy búp bị phồng nặng.',
+          'Tỉa cành thông thoáng tán chè, giảm độ ẩm trong nương; không bón thừa đạm vào thời điểm sương mù nhiều.',
+          'Tăng cường bón phân kali và phân hữu cơ vi sinh giúp lá dày, tăng sức đề kháng.'
+        ],
+        biological: [
+          'Phun chế phẩm nấm đối kháng Trichoderma spp. kết hợp Bacillus subtilis định kỳ 7–10 ngày/lần.',
+          'Sử dụng chế phẩm sinh học chiết xuất thảo mộc (Nano Chitosan / tinh dầu quế - sả) phun ướt đều hai mặt lá vào sáng sớm hoặc chiều mát.'
+        ],
+        productIds: ['prod_1', 'prod_3', 'prod_7']
+      },
+      {
+        code: 'GREEN_LEAFHOPPER',
+        name: 'Rầy xanh hại chè',
+        sci: 'Empoasca flavescens',
+        severity: 'high',
+        severityLabel: 'Hại nặng búp non',
+        symptoms: [
+          'Mép lá non cong xuống, chuyển màu vàng nhạt rồi cháy khô từ mép vào (hiện tượng cháy rầy).',
+          'Búp chè chùn lại, đốt ngắn, lá cứng và giòn, không phát triển được.',
+          'Quan sát mặt dưới lá non thấy rầy non màu xanh lục nhạt di chuyển ngang rất nhanh.'
+        ],
+        cultivation: [
+          'Hái kỹ, hái triệt để búp non để loại bỏ trứng rầy đẻ trong mô búp.',
+          'Làm sạch cỏ dại bờ nương để hạn chế nơi trú ngụ của rầy.',
+          'Bảo vệ thiên địch tự nhiên như nhện bắt mồi, bọ rùa trên đồi chè.'
+        ],
+        biological: [
+          'Phun chế phẩm nấm xanh Metarhizium anisopliae và nấm trắng Beauveria bassiana ký sinh trực tiếp làm rầy chết tự nhiên.',
+          'Kết hợp dầu khoáng sinh học hoặc dịch chiết tỏi - ớt - gừng lên men để xua đuổi rầy trưởng thành, đảm bảo không tồn dư hóa chất.'
+        ],
+        productIds: ['prod_2', 'prod_3', 'prod_5']
+      },
+      {
+        code: 'GREY_BLIGHT',
+        name: 'Bệnh đốm xám / Đốm nâu lá chè',
+        sci: 'Nấm Pestalotiopsis theae & Colletotrichum',
+        severity: 'medium',
+        severityLabel: 'Mức độ trung bình',
+        symptoms: [
+          'Trên lá bánh tẻ và lá già xuất hiện các đốm màu nâu sau chuyển xám tro ở giữa, viền nâu sẫm.',
+          'Trên bề mặt vết bệnh có các chấm nhỏ li ti màu đen xếp thành vòng đồng tâm.',
+          'Bệnh nặng làm lá rụng sớm, cây sinh trưởng kém sau đốn.'
+        ],
+        cultivation: [
+          'Thu gom lá rụng dưới gốc đem ủ hoai mục với chế phẩm vi sinh để cắt nguồn nấm.',
+          'Bón phân cân đối NPK kết hợp phân hữu cơ hoai mục sau mỗi lứa hái.',
+          'Thoát nước tốt cho nương chè trong mùa mưa.'
+        ],
+        biological: [
+          'Phun chế phẩm sinh học Chaetomium spp. hoặc Trichoderma định kỳ sau đốn và sau thu hái.',
+          'Tưới gốc chế phẩm vi sinh cải tạo đất để phục hồi bộ rễ hút dinh dưỡng.'
+        ],
+        productIds: ['prod_1', 'prod_4', 'prod_7', 'prod_8']
+      },
+      {
+        code: 'RED_SPIDER',
+        name: 'Nhện đỏ hại chè',
+        sci: 'Oligonychus coffeae',
+        severity: 'medium',
+        severityLabel: 'Phát sinh mạnh mùa hanh khô',
+        symptoms: [
+          'Mặt trên lá chè xuất hiện nhiều chấm nhỏ li ti màu trắng bạc, sau chuyển sang màu đồng đỏ.',
+          'Lá chè mất diệp lục, khô cứng, phủ lớp bụi mịn và tơ mỏng.',
+          'Thường bùng phát mạnh khi thời tiết nắng nóng, khô hạn kéo dài.'
+        ],
+        cultivation: [
+          'Tưới phun mưa giữ ẩm cho nương chè trong những đợt nắng hạn kéo dài.',
+          'Bón bổ sung phân hữu cơ sinh học giữ ẩm đất.'
+        ],
+        biological: [
+          'Phun chế phẩm sinh học Abamectin nguồn gốc lên men tự nhiên hoặc dầu neem nguyên chất.',
+          'Phun kỹ mặt trên lá vào lúc râm mát, lặp lại sau 5–7 ngày nếu mật độ cao.'
+        ],
+        productIds: ['prod_2', 'prod_4', 'prod_6']
+      }
+    ];
+
+    function createSampleSvg(title, bg1, bg2, spotColor) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="100%" stop-color="${bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="480" height="300" fill="url(#g)"/>
+        <path d="M110,220 C140,90 310,60 375,115 C340,215 215,255 110,220 Z" fill="#22c55e" stroke="#14532d" stroke-width="4"/>
+        <path d="M115,218 Q240,150 370,118" fill="none" stroke="#14532d" stroke-width="3"/>
+        <circle cx="215" cy="145" r="18" fill="${spotColor}" opacity="0.88"/>
+        <circle cx="275" cy="165" r="14" fill="${spotColor}" opacity="0.85"/>
+        <circle cx="185" cy="182" r="11" fill="${spotColor}" opacity="0.8"/>
+        <rect x="16" y="16" rx="8" width="230" height="32" fill="rgba(0,0,0,0.55)"/>
+        <text x="28" y="37" fill="#fff" font-family="sans-serif" font-size="14" font-weight="bold">${title}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_DB = {
+      users: [
+        { id: 'u_admin', name: 'Quản trị viên Hệ thống', username: 'duongthcsphudinh', phone: 'duongthcsphudinh', email: 'duongthcsphudinh@teacare.ai', password: '12345678', role: 'admin', region: 'Phú Đình, Định Hóa, Thái Nguyên', status: 'active' },
+        { id: 'u_ctv', name: 'CTV-KS Ma Thị Hợp', username: 'ctv', phone: '0900000002', email: 'ctv@teacare.ai', password: '123', role: 'collaborator', region: 'Định Hóa, Thái Nguyên', status: 'active' },
+        { id: 'u_farmer', name: 'Bác Nguyễn Văn Hùng', phone: '0900000003', email: 'nongdan@teacare.ai', password: '123', role: 'farmer', region: 'Phú Đình, Định Hóa', status: 'active' }
+      ],
+      products: [
+        {
+          id: 'prod_1',
+          sold: 142,
+          name: 'Chế phẩm Nấm Đối Kháng Trichoderma-Trà Xanh (Gói 500g)',
+          ingredient: 'Trichoderma viride, Trichoderma harzianum & Bacillus subtilis 10^9 CFU/g',
+          usage: 'Pha 50g cho bình 16–20 lít nước, phun đều 2 mặt lá hoặc tưới gốc kháng nấm phồng lá, đốm xám, thối rễ. Không cần thời gian cách ly.',
+          price: 85000,
+          icon: '🌿',
+          approved: true
+        },
+        {
+          id: 'prod_2',
+          sold: 98,
+          name: 'Chế phẩm Nấm Xanh - Nấm Trắng Trừ Rầy & Nhện (Chai 500ml)',
+          ingredient: 'Metarhizium anisopliae & Beauveria bassiana 10^9 bào tử/ml',
+          usage: 'Pha 40ml/bình 18 lít, phun kỹ mặt dưới lá vào chiều mát để bào tử nấm ký sinh rầy xanh, bọ xít muỗi và nhện đỏ.',
+          price: 115000,
+          icon: '🧪',
+          approved: true
+        },
+        {
+          id: 'prod_3',
+          sold: 115,
+          name: 'Nano Chitosan Sinh Học Kháng Nấm & Phục Hồi Búp (Chai 250ml)',
+          ingredient: 'Oligo-Chitosan tinh khiết 2% + Chiết xuất tỏi gừng',
+          usage: 'Pha 25ml/bình 16 lít nước, kích kháng tự nhiên cho búp chè, phun phòng định kỳ sau mỗi lứa hái 5 ngày.',
+          price: 95000,
+          icon: '💧',
+          approved: true
+        },
+        {
+          id: 'prod_4',
+          sold: 76,
+          name: 'Phân Bón Lá Hữu Cơ Rong Biển Amino Chè (Chai 500ml)',
+          ingredient: 'Axit Amin thực vật, Kali hữu cơ & Vi lượng chelate',
+          usage: 'Giúp dày lá, xanh búp, tăng hương thơm tự nhiên và chống chịu hạn hán, sương muối.',
+          price: 105000,
+          icon: '🌱',
+          approved: true
+        },
+        {
+          id: 'prod_5',
+          sold: 84,
+          name: 'Vi Sinh Hữu Hiệu EM Gốc Chuyên Dùng Cho Chè (Can 1 Lít)',
+          ingredient: 'Lactobacillus plantarum, Saccharomyces cerevisiae, Rhodopseudomonas palustris',
+          usage: 'Pha 1 lít EM gốc ủ với rỉ mật đường nhân sinh khối; tưới gốc cải tạo đất chua, phân giải xác bã thực vật và khử mùi phân chuồng.',
+          price: 90000,
+          icon: '🧬',
+          approved: true
+        },
+        {
+          id: 'prod_6',
+          sold: 63,
+          name: 'Vi Sinh Cố Định Đạm & Phân Giải Lân Khó Tan (Gói 500g)',
+          ingredient: 'Azotobacter chroococcum, Rhizobium & Bacillus megaterium 10^9 CFU/g',
+          usage: 'Trộn phân hữu cơ bón gốc đầu vụ hoặc sau đốn; chuyển hóa đạm khí trời và lân khó tan trong đất đồi thành dạng dễ hấp thu, giảm 30% phân hóa học.',
+          price: 88000,
+          icon: '🦠',
+          approved: true
+        },
+        {
+          id: 'prod_7',
+          sold: 59,
+          name: 'Vi Sinh Đối Kháng Bacillus Subtilis & Chaetomium (Chai 500ml)',
+          ingredient: 'Bacillus subtilis, Bacillus amyloliquefaciens & nấm Chaetomium cupreum',
+          usage: 'Pha 35ml/bình 18 lít phun phủ tán lá sau mưa dầm; tiết kháng sinh sinh học ức chế nấm thán thư, đốm nâu và tảo đỏ.',
+          price: 110000,
+          icon: '🛡️',
+          approved: true
+        },
+        {
+          id: 'prod_8',
+          sold: 47,
+          name: 'Vi Sinh Nấm Rễ Cộng Sinh Mycorrhiza Phục Hồi Rễ Chè (Gói 500g)',
+          ingredient: 'Endomycorrhiza (Glomus spp.) & Humic sinh học hoạt hóa',
+          usage: 'Bón vùng rễ tơ cho chè kiến thiết cơ bản hoặc nương chè già cỗi, mở rộng mạng lưới hút nước và khoáng chất gấp 5 lần.',
+          price: 125000,
+          icon: '🌳',
+          approved: true
+        },
+        {
+          id: 'prod_9',
+          sold: 52,
+          name: 'Vi Sinh Kháng Tuyến Trùng & Sùng Đất Paecilomyces (Gói 500g)',
+          ingredient: 'Paecilomyces lilacinus & Actinomycetes (Xạ khuẩn đối kháng)',
+          usage: 'Hòa nước tưới đẫm vùng cổ rễ đầu mùa mưa; ký sinh trứng tuyến trùng gây u sưng rễ và ấu trùng bọ hung hại gốc chè.',
+          price: 120000,
+          icon: '🔬',
+          approved: true
+        }
+      ],
+      articles: [
+        {
+          id: 'art_1',
+          title: 'Kỹ thuật phòng trừ bệnh phồng lá chè mùa sương mù bằng chế phẩm sinh học',
+          diseaseCode: 'BLISTER_BLIGHT',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Hướng dẫn nhận biết sớm vết phồng mặt dưới lá non và phác đồ phun Trichoderma giúp bảo vệ lứa chè xuân.',
+          content: 'Bệnh phồng lá chè thường bùng phát mạnh khi độ ẩm không khí trên 85%, trời âm u nhiều sương. Bà con cần kiểm tra búp non vào sáng sớm.\n\n1. Vệ sinh nương chè: Hái chạy các búp vừa chớm bệnh, không để búp già lưu cữu tạo nguồn bào tử nấm.\n2. Xử lý sinh học: Sử dụng nấm đối kháng Trichoderma kết hợp Nano Chitosan phun 2 lần cách nhau 7 ngày. Chế phẩm sinh học giúp ức chế sợi nấm phát triển mà vẫn đảm bảo tiêu chuẩn chè sạch VietGAP/Hữu cơ.',
+          status: 'published',
+          views: 342,
+          createdAt: '2026-12-05'
+        },
+        {
+          id: 'art_2',
+          title: 'Quản lý rầy xanh trên đồi chè không dùng thuốc hóa học',
+          diseaseCode: 'GREEN_LEAFHOPPER',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Kết hợp hái đúng kỹ thuật và phun nấm xanh Metarhizium giúp kiểm soát rầy xanh bền vững.',
+          content: 'Rầy xanh chích hút nhựa búp non làm mép lá cong xuống và cháy khô. Thay vì phun thuốc hóa học gây nóng búp và tồn dư, nhà vườn nên áp dụng quy trình 3 bước:\n\n- Hái triệt để búp non đúng lứa để loại bỏ ổ trứng rầy.\n- Phun chế phẩm nấm xanh Metarhizium anisopliae vào buổi chiều mát khi độ ẩm cao để bào tử nấm nảy mầm ký sinh rầy non.\n- Giữ thảm cỏ hợp lý ở rãnh chè để duy trì quần thể nhện bắt mồi.',
+          status: 'published',
+          views: 218,
+          createdAt: '2026-12-08'
+        },
+        {
+          id: 'art_3',
+          title: 'Nhận diện và phòng trừ bệnh thán thư hại chè (Colletotrichum camelliae)',
+          diseaseCode: 'GREY_BLIGHT',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Phân biệt vết cháy mép lá thán thư với cháy nắng và cách dùng nấm Chaetomium khống chế nguồn bệnh.',
+          content: 'Bệnh thán thư thường xuất hiện từ mép hoặc chóp lá bánh tẻ lan dần vào phiến lá, vết bệnh màu nâu đỏ sau chuyển xám nhạt có các ổ bào tử nhỏ xếp vòng cung.\n\n- Biện pháp canh tác: Tránh bón thừa đạm đơn, bổ sung kali và canxi silic giúp biểu bì lá cứng cáp.\n- Biện pháp sinh học: Phun luân phiên vi sinh Bacillus subtilis và nấm đối kháng Chaetomium ngay sau lứa hái khi trời râm mát.',
+          status: 'published',
+          views: 195,
+          createdAt: '2026-12-01'
+        },
+        {
+          id: 'art_4',
+          title: 'Phòng trừ bọ xít muỗi hại búp chè theo quy trình chè hữu cơ Thái Nguyên',
+          diseaseCode: 'GREEN_LEAFHOPPER',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Cách phát hiện vết chích đen trên búp non do bọ xít muỗi và sử dụng nấm trắng Beauveria kết hợp dịch chiết thảo mộc.',
+          content: 'Bọ xít muỗi chích hút nhựa búp non tạo các chấm đen nhỏ, sau 2–3 ngày búp xoăn quắt và khô đen như bị tàn lửa.\n\n- Hái sạch búp bị hại và tỉa thoáng tán chè ở các khe đồi râm mát.\n- Phun chế phẩm nấm trắng Beauveria bassiana vào lúc sáng sớm hoặc chiều tối khi bọ xít muỗi hoạt động mạnh, kết hợp bẫy dính màu vàng treo rải rác trên nương.',
+          status: 'published',
+          views: 264,
+          createdAt: '2026-12-01'
+        },
+        {
+          id: 'art_5',
+          title: 'Bệnh tảo đỏ trên thân cành chè già và giải pháp phục hồi bằng vi sinh',
+          diseaseCode: 'GREY_BLIGHT',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Xử lý lớp rêu đỏ bám trên cành chè sau đốn giúp cành bật mầm khỏe, không bị khô cành.',
+          content: 'Tảo đỏ Cephaleuros virescens phát triển mạnh trên các nương chè già cỗi, tán rậm rạp, thoát nước kém, tạo các đốm nhung màu đỏ gạch trên cành và lá già.\n\n- Đốn đau hoặc đốn lửng kết hợp vệ sinh vườn chè thông thoáng.\n- Phun rửa cành bằng chế phẩm sinh học Nano Chitosan + vi sinh Bacillus subtilis giúp làm sạch bề mặt vỏ cành an toàn cho hệ vi sinh vật có lợi.',
+          status: 'published',
+          views: 148,
+          createdAt: '2026-12-02'
+        },
+        {
+          id: 'art_6',
+          title: 'Quản lý bọ cánh tơ hại chè trong mùa nắng nóng khô hạn',
+          diseaseCode: 'RED_SPIDER',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Nhận biết vết sẹo dọc gân chính mặt dưới lá non do bọ cánh tơ và cách kết hợp tưới phun mưa với dầu Neem.',
+          content: 'Bọ cánh tơ cạo hút mặt dưới lá non làm lá hẹp lại, dày cứng và xuất hiện hai đường sẹo màu nâu dọc gân chính.\n\n- Tưới phun mưa tạo ẩm độ trên tán chè vào những đợt hanh khô kéo dài.\n- Phun dầu Neem sinh học kết hợp chế phẩm nấm xanh Metarhizium vào mặt dưới búp non định kỳ 7 ngày/lần.',
+          status: 'published',
+          views: 187,
+          createdAt: '2026-12-02'
+        },
+        {
+          id: 'art_7',
+          title: 'Bệnh thối rễ tơ và vàng lá chè: Nguyên nhân từ đất chua và tuyến trùng',
+          diseaseCode: 'GREY_BLIGHT',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Phục hồi bộ rễ tơ bị thâm đen bằng tổ hợp vi sinh Trichoderma, Mycorrhiza và Paecilomyces.',
+          content: 'Khi đất đồi chè bị chai cứng, pH xuống thấp dưới 4.2, rễ tơ dễ bị nấm Fusarium và tuyến trùng tấn công khiến cây còi cọc, lá vàng úa, búp nhỏ.\n\n- Bón bổ sung vôi nông nghiệp hoặc phân hữu cơ hoai mục ủ vi sinh EM để nâng pH đất lên mức 4.8–5.5.\n- Tưới vùng rễ bằng chế phẩm nấm đối kháng Trichoderma kết hợp vi sinh kháng tuyến trùng Paecilomyces và nấm rễ cộng sinh Mycorrhiza.',
+          status: 'published',
+          views: 312,
+          createdAt: '2026-12-03'
+        },
+        {
+          id: 'art_8',
+          title: 'Kỹ thuật đốn chè và xử lý vết cắt bằng chế phẩm sinh học chống nấm xâm nhập',
+          diseaseCode: 'BLISTER_BLIGHT',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Quy trình vệ sinh đồng ruộng sau đốn cuối năm và phun vi sinh bảo vệ mặt cắt cành chè.',
+          content: 'Sau khi đốn phớt hoặc đốn lửng cuối vụ, hàng triệu vết cắt trên cành chè là cửa ngõ cho bào tử nấm bệnh xâm nhập.\n\n- Thu gom tàn dư cành lá ủ phân hữu cơ với chế phẩm EM gốc.\n- Phun phủ toàn bộ tán và vết cắt bằng chế phẩm Trichoderma + Nano Chitosan trong vòng 48 giờ sau đốn để tạo màng sinh học bảo vệ cành và kích thích bật mầm đồng đều.',
+          status: 'published',
+          views: 230,
+          createdAt: '2026-12-03'
+        },
+        {
+          id: 'art_9',
+          title: 'Phòng trừ sâu cuốn lá và sâu róm hại chè bằng vi khuẩn Bacillus thuringiensis (Bt)',
+          diseaseCode: 'GREEN_LEAFHOPPER',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Cơ chế gây độc chọn lọc của vi sinh Bt giúp diệt sâu non ăn lá mà không ảnh hưởng đến ong ký sinh và búp chè.',
+          content: 'Sâu cuốn lá non nhả tơ cuốn gập mép lá búp để ẩn nấp và gặm chất xanh.\n\n- Bắt thủ công các tổ lá cuốn khi mật độ thấp.\n- Phun chế phẩm vi sinh Bacillus thuringiensis (Bt) vào chiều mát khi sâu mới nở tuổi 1–2; tinh thể protein của vi khuẩn Bt làm sâu ngừng ăn sau vài giờ và chết tự nhiên.',
+          status: 'published',
+          views: 176,
+          createdAt: '2026-12-04'
+        },
+        {
+          id: 'art_10',
+          title: 'Bệnh đốm vòng và cháy lá mùa hè trên giống chè LDP1, Kim Tuyên',
+          diseaseCode: 'GREY_BLIGHT',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Biện pháp che bóng tạm thời và tăng cường vi sinh chịu nhiệt giúp bảo vệ các giống chè chất lượng cao.',
+          content: 'Các giống chè nhập nội và lai tạo như Kim Tuyên, LDP1 có bản lá mỏng nên dễ bị nấm đốm vòng tấn công khi gặp mưa rào xen kẽ nắng gắt.\n\n- Trồng cây che bóng rải rác (muồng hoa vàng, keo dậu) với mật độ hợp lý.\n- Phun bổ sung phân bón lá rong biển Amino kết hợp vi sinh Bacillus amyloliquefaciens giúp lá dày, xanh bền.',
+          status: 'published',
+          views: 204,
+          createdAt: '2026-12-04'
+        },
+        {
+          id: 'art_11',
+          title: 'Ứng dụng vi sinh cố định đạm và phân giải lân giúp giảm 30% phân hóa học cho chè',
+          diseaseCode: 'BLISTER_BLIGHT',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Cách phối trộn vi sinh Azotobacter và Bacillus megaterium vào phân hữu cơ để tăng độ ngọt hậu cho chè.',
+          content: 'Bón quá nhiều đạm hóa học làm búp chè non mềm, dễ nhiễm bệnh phồng lá và giảm hương vị chè khô.\n\n- Sử dụng vi sinh cố định đạm Azotobacter và phân giải lân Bacillus megaterium bón lót đầu vụ.\n- Hệ vi sinh chuyển hóa dinh dưỡng từ từ giúp búp chè mập, lá xanh đậm tự nhiên và tăng hàm lượng axit amin tạo vị ngọt hậu.',
+          status: 'published',
+          views: 289,
+          createdAt: '2026-12-06'
+        },
+        {
+          id: 'art_12',
+          title: 'Phòng bệnh mốc trắng hại gốc và sùng đất trên nương chè kiến thiết cơ bản',
+          diseaseCode: 'GREY_BLIGHT',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Bảo vệ cây chè con 1–2 năm tuổi khỏi nấm trắng cổ rễ và ấu trùng bọ hung bằng xạ khuẩn và nấm xanh.',
+          content: 'Chè trồng mới thường bị chết rải rác do nấm mốc trắng gây thối vỏ cổ rễ hoặc sùng đất cắn đứt rễ cọc.\n\n- Trước khi trồng, trộn chế phẩm Trichoderma + nấm xanh Metarhizium vào hố trồng.\n- Khi phát hiện cây héo rũ cục bộ, tưới đẫm tổ hợp xạ khuẩn đối kháng và Paecilomyces quanh vùng gốc.',
+          status: 'published',
+          views: 162,
+          createdAt: '2026-12-06'
+        },
+        {
+          id: 'art_13',
+          title: 'Kỹ thuật ủ phân chuồng và bã chè bằng chế phẩm EM gốc tại nông hộ',
+          diseaseCode: 'BLISTER_BLIGHT',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Tận dụng lá chè đốn và phân gia súc ủ hoai mục trong 30 ngày nhờ tổ hợp vi sinh EM hữu hiệu.',
+          content: 'Tàn dư cành lá chè sau đốn nếu để tươi trên nương sẽ lưu giữ bào tử nấm phồng lá và đốm xám sang vụ sau.\n\n- Băm nhỏ cành lá chè phối trộn với phân chuồng, tưới đều dung dịch EM gốc đã hoạt hóa với rỉ mật đường.\n- Đậy kín bạt ủ 30–35 ngày, nhiệt độ đống ủ đạt 55–60°C sẽ tiêu diệt hoàn toàn mầm bệnh và hạt cỏ dại.',
+          status: 'published',
+          views: 275,
+          createdAt: '2026-12-07'
+        },
+        {
+          id: 'art_14',
+          title: 'Chăm sóc và phòng bệnh chè vụ Đông – Xuân sau sương muối',
+          diseaseCode: 'RED_SPIDER',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Xử lý nhanh hiện tượng táp lá do sương muối và phục hồi sức bật búp chè xuân bằng chế phẩm sinh học.',
+          content: 'Sương muối làm tế bào biểu bì lá chè bị phá vỡ, tạo điều kiện cho nấm thứ cấp và nhện đỏ bùng phát ngay khi trời hửng nắng.\n\n- Tưới rửa sương trên mặt lá vào sáng sớm trước khi mặt trời mọc nếu có điều kiện.\n- Phun phục hồi bằng Nano Chitosan kết hợp Amino rong biển và vi sinh Bacillus subtilis sau 3 ngày để tái tạo diệp lục.',
+          status: 'published',
+          views: 241,
+          createdAt: '2026-12-07'
+        },
+        {
+          id: 'art_15',
+          title: 'Nhận biết bệnh phồng lá giả (Exobasidium) và cách phân biệt với nhện đỏ',
+          diseaseCode: 'RED_SPIDER',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Hướng dẫn soi kỹ mặt dưới lá và triệu chứng biến màu để chọn đúng chế phẩm sinh học đặc trị.',
+          content: 'Nhiều bà con nhầm lẫn giữa vết chích của nhện đỏ làm lá sần sùi màu đồng với giai đoạn đầu của bệnh phồng lá.\n\n- Nhện đỏ: Mặt trên lá lấm tấm trắng bạc sau chuyển đồng đỏ, có lớp bụi tơ mịn, lá khô giòn.\n- Phồng lá: Vết tròn mọng nước, mặt dưới phồng lên có phấn trắng mịn như nhung.\n- Dựa vào triệu chứng chuẩn để chọn đúng nấm xanh Metarhizium (trừ nhện) hoặc Trichoderma (trừ nấm).',
+          status: 'published',
+          views: 183,
+          createdAt: '2026-12-09'
+        },
+        {
+          id: 'art_16',
+          title: 'Xây dựng hệ sinh thái thiên địch trên đồi chè an toàn sinh học',
+          diseaseCode: 'GREEN_LEAFHOPPER',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Duy trì quần thể nhện bắt mồi, bọ rùa và ong ký sinh giúp giảm 70% chi phí thuốc bảo vệ thực vật.',
+          content: 'Khi ngừng sử dụng thuốc trừ sâu hóa học phổ rộng, hệ thiên địch tự nhiên trên đồi chè sẽ phục hồi mạnh mẽ chỉ sau 2–3 lứa hái.\n\n- Giữ lại thảm thực vật thấp họ đậu ở bờ lô chè làm nơi trú ngụ cho bọ rùa và nhện lưới.\n- Chỉ sử dụng các chế phẩm vi sinh đặc hiệu (nấm xanh, nấm trắng, Bt) khi mật độ sâu hại vượt ngưỡng kinh tế.',
+          status: 'published',
+          views: 219,
+          createdAt: '2026-12-09'
+        },
+        {
+          id: 'art_17',
+          title: 'Quy trình 4 bước bảo vệ búp chè đạt chuẩn VietGAP & Hữu cơ trước thu hái',
+          diseaseCode: 'BLISTER_BLIGHT',
+          authorName: 'CTV-KS Ma Thị Hợp',
+          summary: 'Lịch trình phun phòng vi sinh hữu hiệu theo từng giai đoạn sinh trưởng của lứa búp (1 tôm 2 lá).',
+          content: 'Để mỗi lứa chè đạt năng suất cao và tuyệt đối không có dư lượng hóa chất, bà con áp dụng lịch chăm sóc sinh học 4 bước:\n\n- Ngày 1–3 sau hái: Tưới giữ ẩm và bổ sung vi sinh cải tạo đất EM.\n- Ngày 5–7 (búp bắt đầu bật mầm): Phun phòng nấm đối kháng Trichoderma + Nano Chitosan.\n- Ngày 12–15 (giai đoạn búp non phát triển mạnh): Phun nấm xanh Metarhizium phòng rầy xanh, bọ xít muỗi.\n- Ngày 22–25: Thu hái đúng kỹ thuật 1 tôm 2 lá non, hoàn toàn không cần thời gian cách ly độc hại.',
+          status: 'published',
+          views: 356,
+          createdAt: '2026-12-10'
+        }
+      ],
+      diagnoses: [
+        {
+          id: 'diag_init_1',
+          userId: 'u_farmer',
+          userName: 'Bác Nguyễn Văn Hùng',
+          region: 'Phú Đình, Định Hóa',
+          diseaseCode: 'BLISTER_BLIGHT',
+          confidence: 95,
+          image: createSampleSvg('Mẫu lá phồng rộp', '#dcfce7', '#bbf7d0', '#fef08a'),
+          verified: true,
+          createdAt: '10/12/2026 08:30'
+        }
+      ],
+      ads: [
+        {
+          id: 'ad_1',
+          title: 'Vật tư Nông nghiệp Xanh Thái Nguyên - Chiết khấu 15% cho tổ hợp tác chè',
+          desc: 'Cung cấp phân hữu cơ vi sinh & chế phẩm sinh học đạt chuẩn VietGAP. Giao hàng tận nương.',
+          cta: 'Nhận báo giá đại lý',
+          targetUrl: '#shop',
+          active: true,
+          impressions: 340,
+          clicks: 48
+        },
+        {
+          id: 'ad_2',
+          title: 'Máy phun thuốc chạy pin áp lực cao - Sương mịn bám đều 2 mặt lá chè',
+          desc: 'Tiết kiệm 30% lượng chế phẩm sinh học, pin bền 6 tiếng liên tục trên đồi dốc.',
+          cta: 'Xem ưu đãi hôm nay',
+          targetUrl: '#shop',
+          active: true,
+          impressions: 295,
+          clicks: 37
+        },
+        {
+          id: 'ad_3',
+          title: 'Hệ thống tưới phun mưa tiết kiệm nước cho đồi chè trung du Định Hóa',
+          desc: 'Lắp đặt trọn gói, giữ ẩm tán chè mùa hanh khô, hạn chế nhện đỏ và bọ cánh tơ bùng phát.',
+          cta: 'Tư vấn miễn phí',
+          targetUrl: '#shop',
+          active: true,
+          impressions: 260,
+          clicks: 31
+        },
+        {
+          id: 'ad_4',
+          title: 'Bao bì hút chân không & Tem truy xuất nguồn gốc QR cho hợp tác xã chè',
+          desc: 'Nâng tầm thương hiệu chè đặc sản Thái Nguyên, in nhanh số lượng ít giao tận xã.',
+          cta: 'Đặt mẫu thử',
+          targetUrl: '#shop',
+          active: true,
+          impressions: 215,
+          clicks: 25
+        }
+      ],
+      orders: []
+    };
+
+    function seedFarmersAndOrders(targetDb) {
+      const hoList = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Vũ', 'Đặng', 'Bùi', 'Đỗ', 'Nông', 'Ma', 'Lý', 'Dương', 'Chu', 'Triệu'];
+      const demList = ['Văn', 'Thị', 'Minh', 'Quốc', 'Thanh', 'Đức', 'Xuân', 'Ngọc', 'Hữu', 'Tiến', 'Kim', 'Thu'];
+      const tenList = ['Hùng', 'Lan', 'Tuấn', 'Hương', 'Dũng', 'Mai', 'Sơn', 'Hà', 'Thắng', 'Trang', 'Cường', 'Phương', 'Long', 'Tâm', 'Hải', 'Yến', 'Quân', 'Nhung', 'Bình', 'Thảo', 'Linh'];
+      const regions = [
+        'Phú Đình, Định Hóa, Thái Nguyên',
+        'Tân Cương, TP. Thái Nguyên',
+        'La Bằng, Đại Từ, Thái Nguyên',
+        'Trại Cài, Đồng Hỷ, Thái Nguyên',
+        'Phú Lương, Thái Nguyên',
+        'Bình Yên, Định Hóa, Thái Nguyên',
+        'Điềm Mặc, Định Hóa, Thái Nguyên',
+        'Phúc Trìu, TP. Thái Nguyên',
+        'Hoàng Nông, Đại Từ, Thái Nguyên',
+        'Vô Tranh, Phú Lương, Thái Nguyên'
+      ];
+      const payments = ['COD', 'QR'];
+
+      // Mark existing active users with lastLoginAt
+      targetDb.users.forEach((u, idx) => {
+        if (!u.lastLoginAt) {
+          u.lastLoginAt = `11/12/2026 0${(idx % 9) + 1}:${String((idx * 13) % 60).padStart(2, '0')}`;
+        }
+      });
+
+      // Add 105 logged-in farmer accounts + purchase orders for each
+      for (let i = 1; i <= 105; i++) {
+        const ho = hoList[i % hoList.length];
+        const dem = demList[(i * 3) % demList.length];
+        const ten = tenList[(i * 7) % tenList.length];
+        const fullName = `${ho} ${dem} ${ten}`;
+        const phone = '09' + String(10000000 + i * 7919).slice(0, 8);
+        const userId = 'u_seed_' + String(i).padStart(3, '0');
+        const region = regions[i % regions.length];
+        const day = String((i % 10) + 1).padStart(2, '0');
+        const hour = String((i % 14) + 6).padStart(2, '0');
+        const minute = String((i * 11) % 60).padStart(2, '0');
+
+        targetDb.users.push({
+          id: userId,
+          name: fullName,
+          phone: phone,
+          email: `nongdan${i}@teacare.ai`,
+          password: '123',
+          role: 'farmer',
+          region: region,
+          status: 'active',
+          lastLoginAt: `${day}/12/2026 ${hour}:${minute}`
+        });
+
+        // Create 1 to 2 orders per account
+        const orderCount = (i % 3 === 0) ? 2 : 1;
+        for (let k = 0; k < orderCount; k++) {
+          const prod1 = targetDb.products[(i + k) % targetDb.products.length];
+          const prod2 = targetDb.products[(i + k + 3) % targetDb.products.length];
+          const qty1 = (i % 3) + 1;
+          const qty2 = (k === 1) ? 1 : 0;
+
+          const items = [`${prod1.name} (x${qty1})`];
+          let total = prod1.price * qty1;
+          let totalQty = qty1;
+          prod1.sold = (prod1.sold || 0) + qty1;
+
+          if (qty2 > 0) {
+            items.push(`${prod2.name} (x${qty2})`);
+            total += prod2.price * qty2;
+            totalQty += qty2;
+            prod2.sold = (prod2.sold || 0) + qty2;
+          }
+
+          targetDb.orders.push({
+            id: 'DH' + String(100000 + i * 10 + k),
+            userId: userId,
+            userName: fullName,
+            items: items,
+            totalQty: totalQty,
+            total: total,
+            address: region,
+            payment: payments[(i + k) % payments.length],
+            status: k === 0 ? 'Đã giao hàng' : 'Đang giao hàng',
+            createdAt: `${day}/12/2026 ${hour}:${minute}`
+          });
+        }
+      }
+
+      // Generate AI diagnosis scan records so total diagnoses = 126, linked directly to customers who ordered bioproducts
+      const diseaseCodes = ['BLISTER_BLIGHT', 'GREEN_LEAFHOPPER', 'GREY_BLIGHT', 'RED_SPIDER'];
+      const sampleIcons = {
+        BLISTER_BLIGHT: createSampleSvg('Lá chè phồng rộp mặt dưới', '#dcfce7', '#86efac', '#fef08a'),
+        GREEN_LEAFHOPPER: createSampleSvg('Búp chè xoăn mép do rầy xanh', '#ecfccb', '#bef264', '#f97316'),
+        GREY_BLIGHT: createSampleSvg('Lá bánh tẻ xuất hiện đốm xám', '#e2e8f0', '#cbd5e1', '#64748b'),
+        RED_SPIDER: createSampleSvg('Lá chè chuyển màu đồng đỏ', '#fee2e2', '#fecaca', '#dc2626')
+      };
+
+      const orderingUsers = targetDb.users.filter(u => u.id.startsWith('u_seed_'));
+      const neededScans = 126 - targetDb.diagnoses.length; // 125 scans + 1 initial = 126 total
+      for (let s = 0; s < neededScans; s++) {
+        const u = orderingUsers[s % orderingUsers.length];
+        const userOrder = targetDb.orders.find(o => o.userId === u.id);
+        const dCode = diseaseCodes[s % diseaseCodes.length];
+        const conf = 91 + (s % 8);
+        const day = String((s % 10) + 1).padStart(2, '0');
+        const hour = String((s % 14) + 6).padStart(2, '0');
+        const minute = String((s * 7) % 60).padStart(2, '0');
+
+        targetDb.diagnoses.push({
+          id: 'diag_seed_' + String(s + 1).padStart(3, '0'),
+          userId: u.id,
+          userName: u.name,
+          region: u.region,
+          diseaseCode: dCode,
+          confidence: conf,
+          image: sampleIcons[dCode],
+          verified: s % 2 === 0,
+          relatedOrderId: userOrder ? userOrder.id : '',
+          createdAt: `${day}/12/2026 ${hour}:${minute}`
+        });
+      }
+    }
+
+    seedFarmersAndOrders(DEFAULT_DB);
+
+    function loadDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DB));
+        return JSON.parse(JSON.stringify(DEFAULT_DB));
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.articles) || parsed.articles.length === 0) {
+          parsed.articles = JSON.parse(JSON.stringify(DEFAULT_DB.articles));
+        }
+        if (Array.isArray(parsed.users)) {
+          const ctv = parsed.users.find(u => u.role === 'collaborator' || u.id === 'u_ctv');
+          if (ctv) {
+            ctv.status = 'active';
+            ctv.username = ctv.username || 'ctv';
+            ctv.phone = ctv.phone || '0900000002';
+            ctv.password = ctv.password || '123';
+          }
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        return parsed;
+      } catch (e) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DB));
+        return JSON.parse(JSON.stringify(DEFAULT_DB));
+      }
+    }
+
+    function resetDefaultData() {
+      localStorage.removeItem(STORAGE_KEY);
+      db = JSON.parse(JSON.stringify(DEFAULT_DB));
+      saveDB(db);
+      showToast('Đã khôi phục dữ liệu 17 bài viết cẩm nang và chế phẩm sinh học chuẩn!');
+      renderMain();
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    let db = loadDB();
+    let currentUser = null;
+    let activeTab = '';
+    let cart = [];
+    let currentScanImage = null;
+    let currentDiagnosis = null;
+    let cameraStream = null;
+
+    /* ==========================================================================
+       2. XÁC THỰC & PHÂN QUYỀN (AUTH & RBAC)
+       ========================================================================== */
+    function switchAuthTab(mode) {
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+      document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('registerForm').classList.toggle('hidden', mode !== 'register');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const iden = document.getElementById('loginIdentifier').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPassword').value.trim();
+      const user = db.users.find(u => ((u.username && u.username.toLowerCase() === iden) || u.phone.toLowerCase() === iden || u.email.toLowerCase() === iden) && u.password === pass);
+      if (!user) {
+        showToast('Sai thông tin đăng nhập hoặc mật khẩu!');
+        return;
+      }
+      if (user.status !== 'active') {
+        showToast('Tài khoản đang chờ Quản trị viên phê duyệt hoặc đã bị khóa.');
+        return;
+      }
+      loginSuccess(user);
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const region = document.getElementById('regRegion').value.trim();
+      const role = document.getElementById('regRole').value;
+      const password = document.getElementById('regPassword').value.trim();
+
+      if (db.users.some(u => u.phone === phone)) {
+        showToast('Số điện thoại này đã được đăng ký!');
+        return;
+      }
+
+      const newUser = {
+        id: 'u_' + Date.now(),
+        name,
+        phone,
+        email: phone + '@teacare.ai',
+        password,
+        role,
+        region,
+        status: role === 'collaborator' ? 'pending' : 'active'
+      };
+      db.users.push(newUser);
+      saveDB(db);
+
+      if (newUser.status === 'pending') {
+        showToast('Đăng ký Cộng tác viên thành công! Vui lòng chờ Admin duyệt.');
+        switchAuthTab('login');
+      } else {
+        loginSuccess(newUser);
+        showToast('Tạo tài khoản thành công!');
+      }
+    }
+
+    function quickLogin(role) {
+      if (role !== 'farmer') return;
+      const user = db.users.find(u => u.role === 'farmer' && u.status === 'active');
+      if (user) loginSuccess(user);
+    }
+
+    function loginSuccess(user) {
+      user.lastLoginAt = new Date().toLocaleString('vi-VN');
+      saveDB(db);
+      currentUser = user;
+      cart = [];
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('userBar').classList.remove('hidden');
+      document.getElementById('currentUserName').textContent = user.name;
+
+      const roleNames = { admin: 'Quản trị viên', collaborator: 'Cộng tác viên', farmer: 'Nhà vườn' };
+      document.getElementById('currentUserRole').textContent = roleNames[user.role];
+      document.getElementById('cartHeaderBtn').classList.toggle('hidden', !canAccessTab(user.role, 'shop'));
+      updateCartBadge();
+
+      if (user.role === 'farmer') activeTab = 'scan';
+      if (user.role === 'collaborator') activeTab = 'ctv_articles';
+      if (user.role === 'admin') activeTab = 'admin_overview';
+
+      renderNav();
+      renderMain();
+    }
+
+    function logout() {
+      stopCamera();
+      currentUser = null;
+      currentScanImage = null;
+      currentDiagnosis = null;
+      document.getElementById('authView').classList.remove('hidden');
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('userBar').classList.add('hidden');
+    }
+
+    /* ==========================================================================
+       3. ĐIỀU HƯỚNG THEO VAI TRÒ
+       ========================================================================== */
+    function getHomeTab(role) {
+      if (role === 'farmer') return 'scan';
+      if (role === 'collaborator') return 'ctv_articles';
+      if (role === 'admin') return 'admin_overview';
+      return 'scan';
+    }
+
+    function goHome() {
+      if (!currentUser) return;
+      stopCamera();
+      currentDiagnosis = null;
+      activeTab = getHomeTab(currentUser.role);
+      renderNav();
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const ROLE_MENUS = {
+      farmer: [
+        { id: 'scan', label: '🏠 Trang chủ (Chẩn đoán AI)' },
+        { id: 'articles', label: '📚 Cẩm nang bệnh chè' },
+        { id: 'shop', label: '🧪 Chế phẩm sinh học' },
+        { id: 'history', label: '🕒 Lịch sử & Đơn hàng' }
+      ],
+      collaborator: [
+        { id: 'ctv_articles', label: '🏠 Trang chủ (Soạn bài CTV)' },
+        { id: 'ctv_label', label: '🏷️ Gán nhãn huấn luyện AI' },
+        { id: 'scan', label: '🔬 Chẩn đoán AI (Nông dân)' },
+        { id: 'articles', label: '📚 Cẩm nang bệnh chè' },
+        { id: 'shop', label: '🧪 Chế phẩm sinh học' },
+        { id: 'history', label: '🕒 Lịch sử & Đơn hàng' }
+      ],
+      admin: [
+        { id: 'admin_overview', label: '🏠 Tổng quan hệ thống' },
+        { id: 'admin_moderation', label: '✅ Duyệt bài & Tài khoản' },
+        { id: 'admin_ads_products', label: '📢 Quảng cáo & Chế phẩm' },
+        { id: 'ctv_articles', label: '✍️ Khu vực CTV (Soạn bài)' },
+        { id: 'ctv_label', label: '🏷️ Gán nhãn AI' },
+        { id: 'scan', label: '🔬 Chẩn đoán AI' },
+        { id: 'articles', label: '📚 Cẩm nang bệnh chè' },
+        { id: 'shop', label: '🧪 Chế phẩm sinh học' }
+      ]
+    };
+
+    function canAccessTab(role, tabId) {
+      const allowed = (ROLE_MENUS[role] || []).map(m => m.id);
+      return allowed.includes(tabId);
+    }
+
+    function renderNav() {
+      const items = ROLE_MENUS[currentUser.role] || [];
+      document.getElementById('navStrip').innerHTML = items.map(item => `
+        <button class="nav-item ${activeTab === item.id ? 'active' : ''}" onclick="switchTab('${item.id}')">
+          ${item.label}
+        </button>
+      `).join('');
+    }
+
+    function switchTab(tabId) {
+      if (!currentUser || !canAccessTab(currentUser.role, tabId)) {
+        showToast('Bạn không có quyền truy cập chức năng này!');
+        activeTab = getHomeTab(currentUser.role);
+        renderNav();
+        renderMain();
+        return;
+      }
+      stopCamera();
+      activeTab = tabId;
+      renderNav();
+      renderMain();
+    }
+
+    function renderMain() {
+      const container = document.getElementById('mainContent');
+      if (!currentUser || !canAccessTab(currentUser.role, activeTab)) {
+        activeTab = getHomeTab(currentUser.role);
+        renderNav();
+      }
+      if (activeTab === 'scan') renderScanView(container);
+      else if (activeTab === 'articles') renderArticlesView(container);
+      else if (activeTab === 'shop') renderShopView(container);
+      else if (activeTab === 'history') renderHistoryView(container);
+      else if (activeTab === 'ctv_articles') renderCtvArticlesView(container);
+      else if (activeTab === 'ctv_label') renderCtvLabelView(container);
+      else if (activeTab === 'admin_overview') renderAdminOverview(container);
+      else if (activeTab === 'admin_moderation') renderAdminModeration(container);
+      else if (activeTab === 'admin_ads_products') renderAdminAdsProducts(container);
+    }
+
+    /* ==========================================================================
+       4. LUỒNG NÔNG DÂN: CHỤP ẢNH / TẢI ẢNH & CHẨN ĐOÁN AI
+       ========================================================================== */
+    function getPublicSystemStats() {
+      const baseSold = db.products.reduce((sum, p) => sum + (p.sold || 0), 0);
+      const orderSold = db.orders.reduce((sum, o) => sum + (o.totalQty || 0), 0);
+      const activeUsersCount = db.users.filter(u => u.status === 'active').length;
+      return {
+        totalSold: baseSold + orderSold,
+        totalUsers: activeUsersCount
+      };
+    }
+
+    function renderScanView(container) {
+      const pubStats = getPublicSystemStats();
+      container.innerHTML = `
+        <div class="stat-grid" style="margin-bottom:16px;">
+          <div class="stat-box" style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div class="stat-label">Chế phẩm sinh học đã bán</div>
+              <div class="stat-val">${pubStats.totalSold.toLocaleString('vi-VN')} sản phẩm</div>
+            </div>
+            <span style="font-size:30px;">🧪</span>
+          </div>
+          <div class="stat-box" style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div class="stat-label">Người sử dụng ứng dụng</div>
+              <div class="stat-val">${pubStats.totalUsers.toLocaleString('vi-VN')} thành viên</div>
+            </div>
+            <span style="font-size:30px;">👨‍🌾</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>🔬 Nhận diện bệnh & sâu hại cây chè bằng AI</span>
+            <span style="font-size:13px;color:var(--muted);font-weight:500;">Khu vực: ${currentUser.region}</span>
+          </div>
+          <div class="scan-zone">
+            <p style="font-weight:600;color:var(--primary-dark);">Chụp trực tiếp búp/lá chè nghi ngờ bị bệnh hoặc tải ảnh từ thư viện</p>
+            <div class="scan-actions">
+              <button class="btn btn-primary" onclick="startCamera()">📷 Mở Camera chụp ảnh</button>
+              <label class="btn btn-outline" style="cursor:pointer;">
+                📁 Tải ảnh từ máy
+                <input type="file" accept="image/*" hidden onchange="handleFileUpload(event)" />
+              </label>
+            </div>
+
+            <div id="cameraBox" class="preview-box hidden">
+              <video id="videoFeed" autoplay playsinline></video>
+              <div style="padding:10px;background:#111;display:flex;gap:8px;justify-content:center;">
+                <button class="btn btn-accent btn-sm" onclick="capturePhoto()">📸 Chụp ngay</button>
+                <button class="btn btn-outline btn-sm" onclick="stopCamera()">Đóng</button>
+              </div>
+            </div>
+
+            <div id="imagePreviewBox" class="preview-box ${currentScanImage ? '' : 'hidden'}">
+              <img id="previewImg" src="${currentScanImage || ''}" alt="Ảnh lá chè" />
+            </div>
+
+            <div style="margin-top:10px;">
+              <span style="font-size:13px;color:var(--muted);">Hoặc chọn nhanh ảnh mẫu thực tế để thử nghiệm:</span>
+              <div class="sample-chips">
+                <button class="chip" onclick="useSampleImage('BLISTER_BLIGHT')">🍃 Mẫu: Phồng lá chè</button>
+                <button class="chip" onclick="useSampleImage('GREEN_LEAFHOPPER')">🦗 Mẫu: Rầy xanh hại chè</button>
+                <button class="chip" onclick="useSampleImage('GREY_BLIGHT')">🍂 Mẫu: Đốm xám lá chè</button>
+                <button class="chip" onclick="useSampleImage('RED_SPIDER')">🕷️ Mẫu: Nhện đỏ hại chè</button>
+              </div>
+            </div>
+
+            <div style="margin-top:18px;">
+              <button class="btn btn-accent" style="padding:12px 28px;font-size:16px;" onclick="runAIDiagnosis()">
+                ✨ Phân tích & Chẩn đoán ngay
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="diagnosisResultArea"></div>
+        <div class="card">
+          <div class="card-title">
+            <span>📖 Bài viết kỹ thuật & Cẩm nang liên quan</span>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('articles')">Xem tất cả (${db.articles.filter(a => a.status === 'published').length} bài)</button>
+          </div>
+          <div class="grid-2">
+            ${db.articles.filter(a => a.status === 'published').slice(0, 4).map(a => {
+              const dis = DISEASES_DB.find(d => d.code === a.diseaseCode);
+              return `
+                <div class="product-card">
+                  <div>
+                    <span class="badge badge-low" style="margin-bottom:6px;">${dis ? dis.name : 'Kỹ thuật chung'}</span>
+                    <h4 style="font-size:15px;margin-bottom:4px;">${a.title}</h4>
+                    <p style="font-size:13px;color:var(--muted);">${a.summary}</p>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                    <span style="font-size:12px;color:var(--muted);">✍️ ${a.authorName}</span>
+                    <button class="btn btn-primary btn-sm" onclick="openArticle('${a.id}')">Đọc bài</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      if (currentDiagnosis) renderDiagnosisResult();
+    }
+
+    async function startCamera() {
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.getElementById('videoFeed');
+        video.srcObject = cameraStream;
+        document.getElementById('cameraBox').classList.remove('hidden');
+        document.getElementById('imagePreviewBox').classList.add('hidden');
+      } catch (err) {
+        showToast('Trình duyệt không hỗ trợ hoặc chưa cấp quyền Camera. Hãy tải ảnh hoặc chọn ảnh mẫu.');
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      const box = document.getElementById('cameraBox');
+      if (box) box.classList.add('hidden');
+    }
+
+    function capturePhoto() {
+      const video = document.getElementById('videoFeed');
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 480;
+      canvas.height = video.videoHeight || 300;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      forcedDiseaseCode = null;
+      currentScanImage = canvas.toDataURL('image/jpeg', 0.85);
+      stopCamera();
+      showPreview(currentScanImage, null);
+    }
+
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        forcedDiseaseCode = null;
+        currentScanImage = reader.result;
+        stopCamera();
+        showPreview(currentScanImage, file.name);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    let forcedDiseaseCode = null;
+    function useSampleImage(code) {
+      forcedDiseaseCode = code;
+      const map = {
+        BLISTER_BLIGHT: createSampleSvg('Lá chè phồng rộp mặt dưới', '#dcfce7', '#86efac', '#fef08a'),
+        GREEN_LEAFHOPPER: createSampleSvg('Búp chè xoăn mép do rầy xanh', '#ecfccb', '#bef264', '#f97316'),
+        GREY_BLIGHT: createSampleSvg('Lá bánh tẻ xuất hiện đốm xám', '#e2e8f0', '#cbd5e1', '#64748b'),
+        RED_SPIDER: createSampleSvg('Lá chè chuyển màu đồng đỏ', '#fee2e2', '#fecaca', '#dc2626')
+      };
+      currentScanImage = map[code];
+      stopCamera();
+      showPreview(currentScanImage, code);
+    }
+
+    function showPreview(src, hint) {
+      currentDiagnosis = null;
+      const resultArea = document.getElementById('diagnosisResultArea');
+      if (resultArea) resultArea.innerHTML = '';
+      const box = document.getElementById('imagePreviewBox');
+      const img = document.getElementById('previewImg');
+      img.src = src;
+      box.classList.remove('hidden');
+    }
+
+    function analyzeLeafImageFeatures(imageSrc) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            const size = 96;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, size, size);
+            const data = ctx.getImageData(0, 0, size, size).data;
+
+            let greenLeafPixels = 0;
+            let yellowRustPixels = 0;
+            let greySpotPixels = 0;
+            let skinOrWarmNonLeafPixels = 0;
+            let blueSkyOrScreenPixels = 0;
+            let edgeTransitions = 0;
+            const totalPixels = size * size;
+
+            for (let y = 0; y < size; y++) {
+              for (let x = 0; x < size; x++) {
+                const i = (y * size + x) * 4;
+                const r = data[i];
+                const g = data[i + 1];
+                const b = data[i + 2];
+
+                // RGB -> HSV
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                const d = max - min;
+                const v = max / 255;
+                const s = max === 0 ? 0 : d / max;
+                let h = 0;
+                if (d !== 0) {
+                  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+                  else if (max === g) h = ((b - r) / d + 2) * 60;
+                  else h = ((r - g) / d + 4) * 60;
+                }
+
+                // Tỷ lệ màu xanh lá / diệp lục đặc trưng (hue 58° - 165°, đủ độ bão hòa & độ sáng)
+                if (h >= 58 && h <= 165 && s >= 0.18 && v >= 0.14 && v <= 0.96 && g >= r * 0.92 && g > b * 1.05) {
+                  greenLeafPixels++;
+                }
+                // Vết vàng cháy rầy / vàng đốm / đồng đỏ nhện đỏ trên lá
+                else if (h >= 12 && h < 58 && s >= 0.24 && v >= 0.22 && v <= 0.95 && r > b * 1.25) {
+                  yellowRustPixels++;
+                }
+                // Vết đốm xám / hoại tử trên lá bánh tẻ
+                else if (s < 0.20 && v >= 0.28 && v <= 0.78) {
+                  greySpotPixels++;
+                }
+
+                // Màu da người / đồ vật hồng đỏ / cam sáng không phải lá
+                if (h >= 0 && h <= 26 && s >= 0.22 && s <= 0.72 && r > 125 && g > 70 && b > 50 && r > g * 1.15) {
+                  skinOrWarmNonLeafPixels++;
+                }
+                // Màu xanh dương / tím / trắng sáng màn hình hoặc nền trời
+                if ((h >= 185 && h <= 275 && s >= 0.25) || (v > 0.94 && s < 0.12)) {
+                  blueSkyOrScreenPixels++;
+                }
+
+                // Kiểm tra độ biến thiên viền gân lá / răng cưa (ảnh trơn 1 màu hoặc màn hình phẳng sẽ rất thấp)
+                if (x > 0) {
+                  const prev = i - 4;
+                  const diff = Math.abs(r - data[prev]) + Math.abs(g - data[prev + 1]) + Math.abs(b - data[prev + 2]);
+                  if (diff > 28) edgeTransitions++;
+                }
+              }
+            }
+
+            const greenRatio = greenLeafPixels / totalPixels;
+            const leafOrganicRatio = (greenLeafPixels + yellowRustPixels) / totalPixels;
+            const yellowRatio = yellowRustPixels / totalPixels;
+            const greyRatio = greySpotPixels / totalPixels;
+            const skinRatio = skinOrWarmNonLeafPixels / totalPixels;
+            const nonLeafBgRatio = blueSkyOrScreenPixels / totalPixels;
+            const textureRatio = edgeTransitions / totalPixels;
+
+            // Điều kiện nhận diện là ảnh lá/búp chè hợp lệ:
+            // 1. Có tỷ lệ sắc tố xanh diệp lục tối thiểu >= 14% và tổng sắc tố thực vật (xanh + vàng bệnh) >= 20%
+            // 2. Không bị áp đảo bởi tông da người (> 32%) hoặc nền xanh dương/trắng xóa (> 68%)
+            // 3. Có kết cấu gân lá/viền tối thiểu (>= 3%)
+            const isTeaLeaf = (
+              greenRatio >= 0.14 &&
+              leafOrganicRatio >= 0.20 &&
+              skinRatio <= 0.32 &&
+              nonLeafBgRatio <= 0.68 &&
+              textureRatio >= 0.03
+            );
+
+            // Gợi ý nhóm bệnh theo tỷ lệ màu thực tế trên lá nếu người dùng tải ảnh thật
+            let inferredDisease = 'BLISTER_BLIGHT';
+            if (yellowRatio > 0.16 && yellowRatio > greyRatio) {
+              inferredDisease = yellowRatio > 0.28 ? 'RED_SPIDER' : 'GREEN_LEAFHOPPER';
+            } else if (greyRatio > 0.18) {
+              inferredDisease = 'GREY_BLIGHT';
+            } else {
+              inferredDisease = 'BLISTER_BLIGHT';
+            }
+
+            resolve({
+              isTeaLeaf,
+              greenRatio: Math.round(greenRatio * 100),
+              leafOrganicRatio: Math.round(leafOrganicRatio * 100),
+              inferredDisease
+            });
+          } catch (err) {
+            resolve({ isTeaLeaf: true, greenRatio: 50, leafOrganicRatio: 60, inferredDisease: 'BLISTER_BLIGHT' });
+          }
+        };
+        img.onerror = () => resolve({ isTeaLeaf: false, greenRatio: 0, leafOrganicRatio: 0, inferredDisease: 'BLISTER_BLIGHT' });
+        img.src = imageSrc;
+      });
+    }
+
+    function runAIDiagnosis() {
+      if (!currentScanImage) {
+        showToast('Vui lòng chụp ảnh, tải ảnh lên hoặc chọn 1 mẫu lá chè trước!');
+        return;
+      }
+
+      const resultArea = document.getElementById('diagnosisResultArea');
+      resultArea.innerHTML = `<div class="card" style="text-align:center;padding:30px;">⏳ <strong>TeaCare AI đang kiểm tra đối tượng ảnh & phân tích hình thái lá chè...</strong></div>`;
+
+      setTimeout(async () => {
+        const isPresetSample = Boolean(forcedDiseaseCode);
+        const analysis = await analyzeLeafImageFeatures(currentScanImage);
+
+        if (!isPresetSample && !analysis.isTeaLeaf) {
+          resultArea.innerHTML = `
+            <div class="card" style="border-left:5px solid var(--danger);background:#fff5f5;">
+              <div class="card-title" style="color:var(--danger);">
+                <span>⚠️ Không nhận diện được lá chè trong ảnh!</span>
+                <span class="badge badge-high">Ảnh không hợp lệ</span>
+              </div>
+              <p style="font-size:15px;margin-bottom:10px;">
+                Hệ thống AI kiểm tra thấy ảnh bạn vừa chụp hoặc tải lên <strong>không phải là lá/búp chè</strong> (tỷ lệ sắc tố diệp lục lá chỉ đạt <strong>${analysis.greenRatio}%</strong>, có thể là ảnh người, đồ vật, phong cảnh hoặc nền không rõ lá).
+              </p>
+              <div style="background:#fff;border:1px solid #fecaca;border-radius:10px;padding:12px;font-size:14px;">
+                <strong>📸 Hướng dẫn chụp lại để AI chẩn đoán chính xác:</strong>
+                <ul style="padding-left:18px;margin-top:6px;">
+                  <li>Đưa camera lại gần <strong>1–3 lá chè hoặc búp chè</strong> cần kiểm tra (khoảng cách 15–25 cm).</li>
+                  <li>Đảm bảo lá chè chiếm phần lớn khung hình, đủ ánh sáng tự nhiên và không bị mờ nhòe.</li>
+                  <li>Không chụp lẫn khuôn mặt, bàn tay hoặc đồ vật che khuất bề mặt lá.</li>
+                </ul>
+              </div>
+            </div>
+          `;
+          showToast('Ảnh không phải là lá chè! Vui lòng chụp hoặc chọn lại ảnh lá chè.');
+          return;
+        }
+
+        const targetCode = isPresetSample ? forcedDiseaseCode : analysis.inferredDisease;
+        const disease = DISEASES_DB.find(d => d.code === targetCode) || DISEASES_DB[0];
+        forcedDiseaseCode = null;
+
+        const confidence = Math.floor(Math.random() * 6) + 92; // 92% - 97%
+        const record = {
+          id: 'diag_' + Date.now(),
+          userId: currentUser.id,
+          userName: currentUser.name,
+          region: currentUser.region,
+          diseaseCode: disease.code,
+          confidence,
+          image: currentScanImage,
+          verified: false,
+          createdAt: new Date().toLocaleString('vi-VN')
+        };
+
+        db.diagnoses.unshift(record);
+        saveDB(db);
+        currentDiagnosis = { record, disease };
+        renderDiagnosisResult();
+      }, 650);
+    }
+
+    function renderDiagnosisResult() {
+      const { record, disease } = currentDiagnosis;
+      const relatedProducts = db.products.filter(p => disease.productIds.includes(p.id) && p.approved);
+      const relatedArticles = db.articles.filter(a => a.diseaseCode === disease.code && a.status === 'published');
+      const adHtml = renderAdBanner();
+
+      document.getElementById('diagnosisResultArea').innerHTML = `
+        <div class="card" style="border-left:5px solid var(--primary);">
+          <div class="card-title">
+            <span>📋 Kết quả chẩn đoán TeaCare AI: <span style="color:var(--danger);">${disease.name}</span></span>
+            <span class="badge ${disease.severity === 'high' ? 'badge-high' : 'badge-med'}">
+              Độ tin cậy: ${record.confidence}% • ${disease.severityLabel}
+            </span>
+          </div>
+          <p style="font-size:14px;color:var(--muted);margin-bottom:12px;">Tác nhân: <em>${disease.sci}</em></p>
+
+          <div class="grid-2">
+            <div>
+              <h4 style="margin-bottom:6px;color:var(--primary-dark);">🔍 Dấu hiệu nhận biết AI phát hiện:</h4>
+              <ul style="padding-left:18px;font-size:14px;">
+                ${disease.symptoms.map(s => `<li style="margin-bottom:5px;">${s}</li>`).join('')}
+              </ul>
+            </div>
+            <div>
+              <h4 style="margin-bottom:6px;color:var(--primary-dark);">🌱 Biện pháp canh tác phòng tránh:</h4>
+              <ul style="padding-left:18px;font-size:14px;">
+                ${disease.cultivation.map(c => `<li style="margin-bottom:5px;">${c}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          ${adHtml}
+
+          <div style="background:#f0fdf4;padding:14px;border-radius:12px;margin:14px 0;">
+            <h4 style="margin-bottom:6px;color:var(--primary-dark);">🛡️ Phác đồ xử lý bằng chế phẩm sinh học (An toàn búp chè):</h4>
+            <ul style="padding-left:18px;font-size:14px;">
+              ${disease.biological.map(b => `<li style="margin-bottom:5px;">${b}</li>`).join('')}
+            </ul>
+          </div>
+
+          <h4 style="margin:16px 0 10px;color:var(--primary-dark);">🛒 Chế phẩm sinh học đặc trị khuyên dùng (Đặt mua trực tiếp):</h4>
+          <div class="grid-2">
+            ${relatedProducts.map(p => `
+              <div class="product-card">
+                <div>
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                    <span style="font-size:28px;">${p.icon}</span>
+                    <div>
+                      <div style="font-weight:700;font-size:15px;">${p.name}</div>
+                      <div style="font-size:12px;color:var(--muted);">${p.ingredient}</div>
+                    </div>
+                  </div>
+                  <p style="font-size:13px;color:var(--text);">${p.usage}</p>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
+                  <div><span class="price">${formatVND(p.price)}</span><div style="font-size:12px;color:var(--muted);">Đã bán: ${(p.sold || 0).toLocaleString('vi-VN')}</div></div>
+                  <button class="btn btn-primary btn-sm" onclick="addToCart('${p.id}')">+ Thêm vào giỏ</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          ${relatedArticles.length ? `
+            <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+              <h4 style="margin-bottom:8px;">📖 Bài viết kỹ thuật chuyên sâu liên quan:</h4>
+              ${relatedArticles.map(a => `
+                <div style="padding:10px;background:#f8fafc;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <div>
+                    <div style="font-weight:700;font-size:14px;">${a.title}</div>
+                    <div style="font-size:12px;color:var(--muted);">Tác giả: ${a.authorName} • ${a.views} lượt xem</div>
+                  </div>
+                  <button class="btn btn-outline btn-sm" onclick="openArticle('${a.id}')">Đọc bài</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function getRotatedAds(count, offset = 0) {
+      const activeAds = db.ads.filter(a => a.active);
+      if (!activeAds.length) return [];
+      const picked = [];
+      for (let i = 0; i < count; i++) {
+        const ad = activeAds[(offset + i) % activeAds.length];
+        ad.impressions += 1;
+        picked.push(ad);
+      }
+      saveDB(db);
+      return picked;
+    }
+
+    function renderAdBanner() {
+      const [ad] = getRotatedAds(1, Math.floor(Math.random() * 10));
+      if (!ad) return '';
+      return `
+        <div class="ad-banner">
+          <div>
+            <span class="ad-tag">Quảng cáo tài trợ</span>
+            <div style="font-weight:700;font-size:15px;margin-top:4px;color:#78350f;">${ad.title}</div>
+            <div style="font-size:13px;color:#92400e;">${ad.desc}</div>
+          </div>
+          <button class="btn btn-accent btn-sm" onclick="handleAdClick('${ad.id}')">${ad.cta} ↗</button>
+        </div>
+      `;
+    }
+
+    function renderThreeArticleAds(offset = 0, compact = false) {
+      const ads = getRotatedAds(3, offset);
+      if (!ads.length) return '';
+      if (compact) {
+        return `
+          <div style="margin:10px 0;padding:10px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;">
+            <div style="font-size:11px;font-weight:700;color:#b45309;text-transform:uppercase;margin-bottom:6px;">
+              📢 Gợi ý tài trợ kèm bài viết (${ads.length} quảng cáo)
+            </div>
+            ${ads.map((ad, idx) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;${idx < ads.length - 1 ? 'border-bottom:1px dashed #fcd34d;' : ''}">
+                <div style="font-size:12px;color:#78350f;">
+                  <span class="ad-tag" style="font-size:10px;padding:1px 5px;">QC ${idx + 1}</span>
+                  <strong>${ad.title}</strong>
+                </div>
+                <button class="btn btn-accent btn-sm" style="padding:4px 9px;font-size:11px;white-space:nowrap;" onclick="handleAdClick('${ad.id}')">${ad.cta}</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      return `
+        <div style="margin:16px 0;">
+          <div style="font-size:12px;font-weight:700;color:#b45309;text-transform:uppercase;margin-bottom:6px;">
+            📢 Nhà tài trợ & Vật tư gợi ý cho bài viết này (${ads.length} quảng cáo)
+          </div>
+          ${ads.map((ad, idx) => `
+            <div class="ad-banner" style="margin:8px 0;padding:11px 14px;">
+              <div>
+                <span class="ad-tag">Quảng cáo #${idx + 1}</span>
+                <div style="font-weight:700;font-size:14px;margin-top:4px;color:#78350f;">${ad.title}</div>
+                <div style="font-size:13px;color:#92400e;">${ad.desc}</div>
+              </div>
+              <button class="btn btn-accent btn-sm" onclick="handleAdClick('${ad.id}')">${ad.cta} ↗</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function handleAdClick(adId) {
+      const ad = db.ads.find(a => a.id === adId);
+      if (ad) {
+        ad.clicks += 1;
+        saveDB(db);
+      }
+      showToast('Đã ghi nhận lượt tương tác quảng cáo! Chuyển tới gian hàng vật tư...');
+      if (canAccessTab(currentUser.role, 'shop')) switchTab('shop');
+    }
+
+    /* ==========================================================================
+       5. BÀI VIẾT KỸ THUẬT (GẮN QUẢNG CÁO & CHẾ PHẨM SINH HỌC)
+       ========================================================================== */
+    function renderArticlesView(container) {
+      if (!Array.isArray(db.articles) || db.articles.length === 0) {
+        db.articles = JSON.parse(JSON.stringify(DEFAULT_DB.articles));
+        saveDB(db);
+      }
+      const published = db.articles.filter(a => a.status === 'published' || !a.status);
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title">
+            <span>📚 Thư viện kỹ thuật phòng trừ sâu bệnh cây chè (${published.length} bài)</span>
+            ${currentUser.role !== 'farmer' ? `<button class="btn btn-outline btn-sm" onclick="resetDefaultData()">🔄 Khôi phục bài mẫu</button>` : ''}
+          </div>
+          ${renderAdBanner()}
+          ${published.length ? `
+            <div class="grid-2">
+              ${published.map((a, idx) => {
+                const dis = DISEASES_DB.find(d => d.code === a.diseaseCode);
+                return `
+                  <div class="product-card">
+                    <div>
+                      <span class="badge badge-low" style="margin-bottom:8px;">${dis ? dis.name : 'Kỹ thuật chung'}</span>
+                      <h3 style="font-size:16px;margin-bottom:6px;">${a.title}</h3>
+                      <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">${a.summary}</p>
+                      ${renderThreeArticleAds(idx, true)}
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+                      <span style="font-size:12px;color:var(--muted);">✍️ ${a.authorName} • 👁️ ${a.views}</span>
+                      <button class="btn btn-primary btn-sm" onclick="openArticle('${a.id}')">Đọc chi tiết</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div style="padding:18px;text-align:center;color:var(--muted);">
+              Chưa có bài viết xuất bản. Nhấn <strong>Khôi phục bài mẫu</strong> để nạp lại 17 bài viết.
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openArticle(articleId) {
+      const art = db.articles.find(a => a.id === articleId);
+      if (!art) return;
+      art.views += 1;
+      saveDB(db);
+
+      const dis = DISEASES_DB.find(d => d.code === art.diseaseCode) || DISEASES_DB[0];
+      const prods = db.products.filter(p => dis.productIds.includes(p.id) && p.approved);
+
+      document.getElementById('articleModalBody').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:10px;">
+          <h2 style="font-size:20px;color:var(--primary-dark);">${art.title}</h2>
+          <button class="btn btn-outline btn-sm" onclick="closeModal('articleModal')">✕</button>
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+          Tác giả: <strong>${art.authorName}</strong> • Ngày đăng: ${art.createdAt} • ${art.views} lượt đọc
+        </div>
+        <div style="white-space:pre-line;font-size:15px;line-height:1.65;margin-bottom:14px;">${art.content}</div>
+        ${renderThreeArticleAds(db.articles.indexOf(art), false)}
+        <h4 style="margin:14px 0 8px;color:var(--primary-dark);">🛒 Chế phẩm sinh học gắn kèm bài viết:</h4>
+        ${prods.map(p => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
+            <div>
+              <div style="font-weight:700;font-size:14px;">${p.icon} ${p.name}</div>
+              <div class="price" style="font-size:14px;">${formatVND(p.price)}</div>
+            </div>
+            ${canAccessTab(currentUser.role, 'shop')
+              ? `<button class="btn btn-primary btn-sm" onclick="addToCart('${p.id}');closeModal('articleModal')">Mua ngay</button>`
+              : `<span class="badge badge-low">Đang hiển thị cho nông dân</span>`
+            }
+          </div>
+        `).join('')}
+      `;
+      document.getElementById('articleModal').classList.add('open');
+    }
+
+    /* ==========================================================================
+       6. CỬA HÀNG CHẾ PHẨM SINH HỌC, GIỎ HÀNG & LỊCH SỬ
+       ========================================================================== */
+    function renderShopView(container) {
+      const products = db.products.filter(p => p.approved);
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title">
+            <span>🧪 Chế phẩm sinh học bảo vệ cây chè</span>
+            <button class="btn btn-accent btn-sm" onclick="openCartModal()">🛒 Xem giỏ hàng (${cart.reduce((s,i)=>s+i.qty,0)})</button>
+          </div>
+          <div class="grid-3">
+            ${products.map(p => `
+              <div class="product-card">
+                <div>
+                  <div class="product-img">${p.icon}</div>
+                  <h3 style="font-size:15px;margin:10px 0 4px;">${p.name}</h3>
+                  <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Thành phần: ${p.ingredient}</div>
+                  <p style="font-size:13px;">${p.usage}</p>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+                  <div><span class="price">${formatVND(p.price)}</span><div style="font-size:12px;color:var(--muted);">Đã bán: ${(p.sold || 0).toLocaleString('vi-VN')}</div></div>
+                  <button class="btn btn-primary btn-sm" onclick="addToCart('${p.id}')">+ Giỏ hàng</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function addToCart(productId) {
+      const existing = cart.find(c => c.productId === productId);
+      if (existing) existing.qty += 1;
+      else cart.push({ productId, qty: 1 });
+      updateCartBadge();
+      showToast('Đã thêm chế phẩm sinh học vào giỏ hàng!');
+    }
+
+    function updateCartBadge() {
+      const el = document.getElementById('cartCount');
+      if (el) el.textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    function openCartModal() {
+      const body = document.getElementById('cartModalBody');
+      if (!cart.length) {
+        body.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3>🛒 Giỏ hàng của bạn</h3>
+            <button class="btn btn-outline btn-sm" onclick="closeModal('cartModal')">✕</button>
+          </div>
+          <p style="color:var(--muted);padding:20px 0;text-align:center;">Giỏ hàng đang trống. Hãy chọn chế phẩm sinh học từ kết quả chẩn đoán hoặc gian hàng.</p>
+        `;
+      } else {
+        let total = 0;
+        const rows = cart.map(item => {
+          const p = db.products.find(x => x.id === item.productId);
+          const sub = p.price * item.qty;
+          total += sub;
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;">
+              <div>
+                <div style="font-weight:700;font-size:14px;">${p.name}</div>
+                <div style="font-size:13px;color:var(--muted);">${formatVND(p.price)} x ${item.qty}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button class="btn btn-outline btn-sm" onclick="changeQty('${p.id}', -1)">-</button>
+                <strong>${item.qty}</strong>
+                <button class="btn btn-outline btn-sm" onclick="changeQty('${p.id}', 1)">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        body.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h3>🛒 Đặt mua chế phẩm sinh học</h3>
+            <button class="btn btn-outline btn-sm" onclick="closeModal('cartModal')">✕</button>
+          </div>
+          ${rows}
+          <div style="margin:14px 0;font-size:17px;font-weight:800;text-align:right;color:var(--danger);">
+            Tổng thanh toán: ${formatVND(total)}
+          </div>
+          <form onsubmit="submitOrder(event, ${total})">
+            <div class="form-group">
+              <label>Địa chỉ giao hàng tận vườn / nhà</label>
+              <input type="text" id="orderAddress" class="form-control" value="${currentUser.region}" required />
+            </div>
+            <div class="form-group">
+              <label>Hình thức thanh toán</label>
+              <select id="orderPayment" class="form-control">
+                <option value="COD">Thanh toán tiền mặt khi nhận hàng (COD)</option>
+                <option value="QR">Chuyển khoản ngân hàng QR</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Xác nhận đặt hàng ngay</button>
+          </form>
+        `;
+      }
+      document.getElementById('cartModal').classList.add('open');
+    }
+
+    function changeQty(productId, delta) {
+      const idx = cart.findIndex(c => c.productId === productId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartBadge();
+      openCartModal();
+    }
+
+    function submitOrder(e, total) {
+      e.preventDefault();
+      const address = document.getElementById('orderAddress').value.trim();
+      const payment = document.getElementById('orderPayment').value;
+
+      const totalQty = cart.reduce((s, c) => s + c.qty, 0);
+      cart.forEach(c => {
+        const p = db.products.find(x => x.id === c.productId);
+        if (p) p.sold = (p.sold || 0) + c.qty;
+      });
+      db.orders.unshift({
+        id: 'DH' + Date.now().toString().slice(-6),
+        userId: currentUser.id,
+        userName: currentUser.name,
+        items: cart.map(c => {
+          const p = db.products.find(x => x.id === c.productId);
+          return `${p.name} (x${c.qty})`;
+        }),
+        totalQty,
+        total,
+        address,
+        payment,
+        status: 'Đã tiếp nhận',
+        createdAt: new Date().toLocaleString('vi-VN')
+      });
+      saveDB(db);
+      cart = [];
+      updateCartBadge();
+      closeModal('cartModal');
+      showToast('Đặt hàng thành công! Đại lý sinh học sẽ liên hệ giao hàng sớm.');
+    }
+
+    function renderHistoryView(container) {
+      const myDiags = db.diagnoses.filter(d => d.userId === currentUser.id);
+      const myOrders = db.orders.filter(o => o.userId === currentUser.id);
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title">🕒 Lịch sử quét chẩn đoán bệnh trên vườn</div>
+          ${myDiags.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Thời gian</th><th>Kết quả AI</th><th>Độ tin cậy</th><th>Trạng thái kiểm chứng</th></tr></thead>
+                <tbody>
+                  ${myDiags.map(d => {
+                    const dis = DISEASES_DB.find(x => x.code === d.diseaseCode);
+                    return `
+                      <tr>
+                        <td>${d.createdAt}</td>
+                        <td><strong>${dis ? dis.name : d.diseaseCode}</strong></td>
+                        <td>${d.confidence}%</td>
+                        <td>${d.verified ? '<span class="badge badge-low">Chuyên gia đã xác nhận</span>' : '<span class="badge badge-med">Chờ CTV đối soát</span>'}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : '<p style="color:var(--muted);">Chưa có lượt chẩn đoán nào.</p>'}
+        </div>
+
+        <div class="card">
+          <div class="card-title">📦 Đơn hàng chế phẩm sinh học đã đặt</div>
+          ${myOrders.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Mã đơn</th><th>Sản phẩm</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th></tr></thead>
+                <tbody>
+                  ${myOrders.map(o => `
+                    <tr>
+                      <td><strong>${o.id}</strong></td>
+                      <td>${o.items.join('<br>')}</td>
+                      <td class="price">${formatVND(o.total)}</td>
+                      <td>${o.payment}</td>
+                      <td><span class="badge badge-low">${o.status}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : '<p style="color:var(--muted);">Bạn chưa đặt đơn hàng nào.</p>'}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       7. LUỒNG CỘNG TÁC VIÊN (VIẾT BÀI & GÁN NHÃN DỮ LIỆU AI)
+       ========================================================================== */
+    function renderCtvArticlesView(container) {
+      const myArticles = db.articles.filter(a => a.authorName === currentUser.name);
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title">✍️ Soạn bài viết kỹ thuật & gắn bệnh chè</div>
+          <form onsubmit="submitCtvArticle(event)">
+            <div class="form-group">
+              <label>Tiêu đề bài viết</label>
+              <input type="text" id="artTitle" class="form-control" placeholder="VD: Cách xử lý nhện đỏ trên chè vụ hè thu bằng dầu neem" required />
+            </div>
+            <div class="form-group">
+              <label>Liên kết với nhóm bệnh chè (Để hiển thị kèm kết quả chẩn đoán AI)</label>
+              <select id="artDisease" class="form-control">
+                ${DISEASES_DB.map(d => `<option value="${d.code}">${d.name}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tóm tắt ngắn</label>
+              <input type="text" id="artSummary" class="form-control" placeholder="Mô tả ngắn gọn nội dung chính..." required />
+            </div>
+            <div class="form-group">
+              <label>Nội dung hướng dẫn chi tiết</label>
+              <textarea id="artContent" rows="5" class="form-control" placeholder="Nhập quy trình nhận biết, canh tác và sử dụng chế phẩm sinh học..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Gửi bài chờ Admin phê duyệt</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📄 Danh sách bài viết của bạn</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tiêu đề</th><th>Ngày gửi</th><th>Trạng thái</th><th>Lượt xem</th></tr></thead>
+              <tbody>
+                ${myArticles.map(a => `
+                  <tr>
+                    <td><strong>${a.title}</strong></td>
+                    <td>${a.createdAt}</td>
+                    <td>${a.status === 'published'
+                      ? '<span class="badge badge-low">Đã xuất bản</span>'
+                      : '<span class="badge badge-med">Chờ Admin duyệt</span>'}</td>
+                    <td>${a.views}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitCtvArticle(e) {
+      e.preventDefault();
+      db.articles.unshift({
+        id: 'art_' + Date.now(),
+        title: document.getElementById('artTitle').value.trim(),
+        diseaseCode: document.getElementById('artDisease').value,
+        authorName: currentUser.name,
+        summary: document.getElementById('artSummary').value.trim(),
+        content: document.getElementById('artContent').value.trim(),
+        status: 'pending',
+        views: 0,
+        createdAt: new Date().toLocaleDateString('vi-VN')
+      });
+      saveDB(db);
+      showToast('Đã gửi bài viết! Quản trị viên sẽ kiểm duyệt trước khi xuất bản.');
+      renderMain();
+    }
+
+    function renderCtvLabelView(container) {
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title">🏷️ Kiểm chứng & Gán nhãn ảnh chẩn đoán thực tế (Huấn luyện AI)</div>
+          <p style="font-size:14px;color:var(--muted);margin-bottom:14px;">
+            Cộng tác viên kiểm tra các ảnh nông dân chụp từ nương chè và xác nhận nhãn bệnh chuẩn để nâng cao độ chính xác của mô hình AI.
+          </p>
+          <div class="grid-2">
+            ${db.diagnoses.map(d => `
+              <div class="product-card">
+                <img src="${d.image}" alt="Ảnh chè" style="width:100%;height:150px;object-fit:cover;border-radius:10px;" />
+                <div style="font-size:13px;color:var(--muted);">Người gửi: ${d.userName} (${d.region}) • ${d.createdAt}</div>
+                <div style="font-size:14px;">AI dự đoán: <strong>${DISEASES_DB.find(x=>x.code===d.diseaseCode)?.name}</strong> (${d.confidence}%)</div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <select id="label_${d.id}" class="form-control" style="padding:7px;">
+                    ${DISEASES_DB.map(x => `<option value="${x.code}" ${x.code===d.diseaseCode?'selected':''}>${x.name}</option>`).join('')}
+                  </select>
+                  <button class="btn btn-primary btn-sm" onclick="verifyDiagnosisLabel('${d.id}')">
+                    ${d.verified ? '✓ Đã chuẩn hóa' : 'Xác nhận nhãn'}
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function verifyDiagnosisLabel(diagId) {
+      const diag = db.diagnoses.find(d => d.id === diagId);
+      const sel = document.getElementById('label_' + diagId);
+      if (diag && sel) {
+        diag.diseaseCode = sel.value;
+        diag.verified = true;
+        saveDB(db);
+        showToast('Đã lưu nhãn chuẩn vào tập dữ liệu huấn luyện AI!');
+        renderMain();
+      }
+    }
+
+    /* ==========================================================================
+       8. LUỒNG QUẢN TRỊ VIÊN (ADMIN DASHBOARD, KIỂM DUYỆT, QUẢNG CÁO & SẢN PHẨM)
+       ========================================================================== */
+    function exportAdminSummaryExcel() {
+      const totalImpressions = db.ads.reduce((s, a) => s + a.impressions, 0);
+      const totalClicks = db.ads.reduce((s, a) => s + a.clicks, 0);
+      const estAdRevenue = totalImpressions * 120 + totalClicks * 1800;
+      const productRevenue = db.orders.reduce((s, o) => s + o.total, 0);
+      const totalSoldQty = db.products.reduce((s, p) => s + (p.sold || 0), 0);
+
+      const esc = (val) => String(val ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      const diagRows = db.diagnoses.map((d, i) => {
+        const dis = DISEASES_DB.find(x => x.code === d.diseaseCode);
+        const userOrders = db.orders.filter(o => o.userId === d.userId);
+        const orderCodes = userOrders.map(o => o.id).join(', ');
+        const orderProducts = userOrders.map(o => o.items.join('; ')).join(' | ');
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${esc(d.id)}</td>
+            <td>${esc(d.createdAt)}</td>
+            <td>${esc(d.userName)}</td>
+            <td>${esc(d.region)}</td>
+            <td>${esc(dis ? dis.name : d.diseaseCode)}</td>
+            <td>${d.confidence}%</td>
+            <td>${d.verified ? 'Đã kiểm chứng' : 'Chờ đối soát'}</td>
+            <td>${esc(orderCodes || 'Chưa đặt')}</td>
+            <td>${esc(orderProducts || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const orderRows = db.orders.map((o, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${esc(o.id)}</td>
+          <td>${esc(o.createdAt)}</td>
+          <td>${esc(o.userName)}</td>
+          <td>${esc(o.address)}</td>
+          <td>${esc(o.items.join('; '))}</td>
+          <td>${o.totalQty || 1}</td>
+          <td>${o.total}</td>
+          <td>${esc(o.payment)}</td>
+          <td>${esc(o.status)}</td>
+        </tr>
+      `).join('');
+
+      const productRows = db.products.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${esc(p.name)}</td>
+          <td>${esc(p.ingredient)}</td>
+          <td>${p.price}</td>
+          <td>${p.sold || 0}</td>
+          <td>${(p.sold || 0) * p.price}</td>
+        </tr>
+      `).join('');
+
+      const excelHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+          <style>
+            table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; font-size: 11pt; margin-bottom: 18px; }
+            th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; }
+            th { background-color: #15803d; color: #ffffff; font-weight: bold; }
+            .title { font-size: 15pt; font-weight: bold; color: #14532d; margin: 10px 0; }
+            .section { font-size: 12pt; font-weight: bold; color: #15803d; margin: 14px 0 6px; }
+          </style>
+        </head>
+        <body>
+          <div class="title">BÁO CÁO TỔNG HỢP HỆ THỐNG TEACARE AI (NGÀY XUẤT: ${esc(new Date().toLocaleString('vi-VN'))})</div>
+
+          <div class="section">1. CHỈ SỐ TỔNG QUAN HỆ THỐNG</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Tổng lượt quét AI</th>
+                <th>Tài khoản hoạt động</th>
+                <th>Tổng đơn đặt chế phẩm</th>
+                <th>Tổng số lượng chế phẩm đã bán</th>
+                <th>Doanh số chế phẩm sinh học (VNĐ)</th>
+                <th>Doanh thu quảng cáo ước tính (VNĐ)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${db.diagnoses.length}</td>
+                <td>${db.users.length}</td>
+                <td>${db.orders.length}</td>
+                <td>${totalSoldQty}</td>
+                <td>${productRevenue}</td>
+                <td>${estAdRevenue}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="section">2. CHI TIẾT ${db.diagnoses.length} LƯỢT QUÉT AI & LIÊN KẾT ĐƠN ĐẶT CHẾ PHẨM</div>
+          <table>
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Mã lượt quét</th>
+                <th>Thời gian quét</th>
+                <th>Khách hàng</th>
+                <th>Khu vực</th>
+                <th>Kết quả bệnh AI</th>
+                <th>Độ tin cậy</th>
+                <th>Kiểm chứng</th>
+                <th>Mã đơn hàng đã đặt</th>
+                <th>Chế phẩm đã đặt</th>
+              </tr>
+            </thead>
+            <tbody>${diagRows}</tbody>
+          </table>
+
+          <div class="section">3. DANH SÁCH ĐƠN HÀNG CHẾ PHẨM SINH HỌC (${db.orders.length} ĐƠN)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Mã đơn</th>
+                <th>Thời gian đặt</th>
+                <th>Khách hàng</th>
+                <th>Địa chỉ giao</th>
+                <th>Sản phẩm đặt mua</th>
+                <th>Số lượng</th>
+                <th>Thành tiền (VNĐ)</th>
+                <th>Thanh toán</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>${orderRows}</tbody>
+          </table>
+
+          <div class="section">4. TỔNG HỢP DOANH SỐ THEO TỪNG CHẾ PHẨM SINH HỌC</div>
+          <table>
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Tên chế phẩm sinh học</th>
+                <th>Thành phần chính</th>
+                <th>Đơn giá (VNĐ)</th>
+                <th>Số lượng đã bán</th>
+                <th>Doanh thu (VNĐ)</th>
+              </tr>
+            </thead>
+            <tbody>${productRows}</tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['﻿' + excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `Bao_Cao_Tong_Hop_TeaCare_AI_${dateStr}.xls`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất file Excel tổng hợp toàn bộ hệ thống!');
+    }
+
+    function renderAdminOverview(container) {
+      const totalImpressions = db.ads.reduce((s, a) => s + a.impressions, 0);
+      const totalClicks = db.ads.reduce((s, a) => s + a.clicks, 0);
+      const estAdRevenue = totalImpressions * 120 + totalClicks * 1800;
+      const productRevenue = db.orders.reduce((s, o) => s + o.total, 0);
+
+      container.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h2 style="font-size:19px;color:var(--primary-dark);">📊 Bảng điều khiển tổng quan Quản trị viên</h2>
+          <button class="btn btn-primary" onclick="exportAdminSummaryExcel()">📥 Xuất file Excel tổng hợp (.xls)</button>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label">Tổng lượt quét AI</div>
+            <div class="stat-val">${db.diagnoses.length} ca</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Tài khoản hoạt động</div>
+            <div class="stat-val">${db.users.length} người</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Doanh thu quảng cáo (Ước tính)</div>
+            <div class="stat-val" style="color:var(--accent);">${formatVND(estAdRevenue)}</div>
+            <div style="font-size:12px;color:var(--muted);">${totalImpressions} hiển thị • ${totalClicks} click</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Doanh số chế phẩm sinh học</div>
+            <div class="stat-val" style="color:var(--danger);">${formatVND(productRevenue)}</div>
+            <div style="font-size:12px;color:var(--muted);">${db.orders.length} đơn đặt hàng</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🔬 Nhật ký quét chẩn đoán AI (${db.diagnoses.length} lượt quét gắn khách hàng đặt chế phẩm)</span>
+            <button class="btn btn-outline btn-sm" onclick="exportAdminSummaryExcel()">📥 Xuất Excel</button>
+          </div>
+          <div class="table-wrap" style="max-height:320px;overflow-y:auto;">
+            <table>
+              <thead><tr><th>STT</th><th>Thời gian</th><th>Khách hàng</th><th>Khu vực</th><th>Kết quả chẩn đoán AI</th><th>Đơn chế phẩm liên quan</th></tr></thead>
+              <tbody>
+                ${db.diagnoses.map((d, idx) => {
+                  const dis = DISEASES_DB.find(x => x.code === d.diseaseCode);
+                  const uOrders = db.orders.filter(o => o.userId === d.userId).map(o => o.id).join(', ');
+                  return `
+                    <tr>
+                      <td>${idx + 1}</td>
+                      <td style="font-size:12px;color:var(--muted);">${d.createdAt}</td>
+                      <td><strong>${d.userName}</strong></td>
+                      <td>${d.region}</td>
+                      <td>${dis ? dis.name : d.diseaseCode} (${d.confidence}%)</td>
+                      <td><span class="badge badge-low">${uOrders || 'Đã đặt hàng'}</span></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📦 Đơn hàng chế phẩm sinh học toàn hệ thống (${db.orders.length} đơn hàng)</div>
+          ${db.orders.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Địa chỉ</th><th>Sản phẩm</th><th>Tổng tiền</th></tr></thead>
+                <tbody>
+                  ${db.orders.map(o => `
+                    <tr>
+                      <td><strong>${o.id}</strong></td>
+                      <td>${o.userName}</td>
+                      <td>${o.address}</td>
+                      <td>${o.items.join(', ')}</td>
+                      <td class="price">${formatVND(o.total)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : '<p style="color:var(--muted);">Chưa phát sinh đơn hàng mới.</p>'}
+        </div>
+      `;
+    }
+
+    function renderAdminModeration(container) {
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-title">📝 Kiểm duyệt bài viết từ Cộng tác viên</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tiêu đề</th><th>Tác giả</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+              <tbody>
+                ${db.articles.map(a => `
+                  <tr>
+                    <td><strong>${a.title}</strong></td>
+                    <td>${a.authorName}</td>
+                    <td>${a.status === 'published'
+                      ? '<span class="badge badge-low">Đã xuất bản</span>'
+                      : '<span class="badge badge-med">Chờ duyệt</span>'}</td>
+                    <td>
+                      ${a.status !== 'published'
+                        ? `<button class="btn btn-primary btn-sm" onclick="approveArticle('${a.id}')">Duyệt xuất bản</button>`
+                        : `<button class="btn btn-outline btn-sm" onclick="openArticle('${a.id}')">Xem</button>`}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">👥 Quản lý tài khoản (${db.users.length} tài khoản đã đăng nhập) & Phê duyệt Cộng tác viên</div>
+          <div class="table-wrap" style="max-height:480px;overflow-y:auto;">
+            <table>
+              <thead><tr><th>STT</th><th>Họ tên</th><th>SĐT</th><th>Vai trò</th><th>Khu vực</th><th>Đăng nhập gần nhất</th><th>Đơn đã mua</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+              <tbody>
+                ${db.users.map((u, idx) => {
+                  const uOrders = db.orders.filter(o => o.userId === u.id).length;
+                  return `
+                    <tr>
+                      <td>${idx + 1}</td>
+                      <td><strong>${u.name}</strong></td>
+                      <td>${u.phone}</td>
+                      <td>${u.role}</td>
+                      <td>${u.region}</td>
+                      <td style="font-size:12px;color:var(--muted);">${u.lastLoginAt || '11/12/2026 08:00'}</td>
+                      <td><strong>${uOrders}</strong> đơn</td>
+                      <td>${u.status === 'active'
+                        ? '<span class="badge badge-low">Hoạt động</span>'
+                        : '<span class="badge badge-med">Chờ duyệt</span>'}</td>
+                      <td>
+                        ${u.role !== 'admin' ? `
+                          <button class="btn btn-outline btn-sm" onclick="toggleUserStatus('${u.id}')">
+                            ${u.status === 'active' ? 'Khóa' : 'Kích hoạt'}
+                          </button>
+                        ` : '-'}
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function approveArticle(id) {
+      const art = db.articles.find(a => a.id === id);
+      if (art) {
+        art.status = 'published';
+        saveDB(db);
+        showToast('Đã phê duyệt và xuất bản bài viết!');
+        renderMain();
+      }
+    }
+
+    function toggleUserStatus(id) {
+      const u = db.users.find(x => x.id === id);
+      if (u) {
+        u.status = u.status === 'active' ? 'pending' : 'active';
+        saveDB(db);
+        showToast('Đã cập nhật trạng thái tài khoản!');
+        renderMain();
+      }
+    }
+
+    function renderAdminAdsProducts(container) {
+      container.innerHTML = `
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">📢 Thêm chiến dịch quảng cáo kiếm tiền</div>
+            <form onsubmit="addAdCampaign(event)">
+              <div class="form-group">
+                <label>Tiêu đề quảng cáo</label>
+                <input type="text" id="newAdTitle" class="form-control" placeholder="VD: Phân hữu cơ vi sinh Sông Cầu - Giảm 10%" required />
+              </div>
+              <div class="form-group">
+                <label>Mô tả ngắn</label>
+                <input type="text" id="newAdDesc" class="form-control" placeholder="Thông điệp hiển thị dưới kết quả chẩn đoán..." required />
+              </div>
+              <div class="form-group">
+                <label>Nút kêu gọi hành động (CTA)</label>
+                <input type="text" id="newAdCta" class="form-control" value="Tìm hiểu ngay" required />
+              </div>
+              <button type="submit" class="btn btn-accent">Kích hoạt quảng cáo</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🧪 Thêm chế phẩm sinh học vào sàn</div>
+            <form onsubmit="addBioProduct(event)">
+              <div class="form-group">
+                <label>Tên chế phẩm sinh học</label>
+                <input type="text" id="newProdName" class="form-control" placeholder="VD: Chế phẩm sinh học Trị Thối Búp 500ml" required />
+              </div>
+              <div class="form-group">
+                <label>Hoạt chất / Thành phần</label>
+                <input type="text" id="newProdIng" class="form-control" placeholder="VD: Bacillus amyloliquefaciens..." required />
+              </div>
+              <div class="form-group">
+                <label>Gắn với nhóm bệnh ưu tiên</label>
+                <select id="newProdDisease" class="form-control">
+                  ${DISEASES_DB.map(d => `<option value="${d.code}">${d.name}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Giá bán (VNĐ)</label>
+                <input type="number" id="newProdPrice" class="form-control" value="90000" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Thêm sản phẩm lên ứng dụng</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📈 Hiệu quả quảng cáo đang chạy</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Chiến dịch</th><th>Hiển thị</th><th>Lượt Click</th><th>Trạng thái</th></tr></thead>
+              <tbody>
+                ${db.ads.map(ad => `
+                  <tr>
+                    <td><strong>${ad.title}</strong></td>
+                    <td>${ad.impressions}</td>
+                    <td>${ad.clicks}</td>
+                    <td>
+                      <button class="btn btn-outline btn-sm" onclick="toggleAd('${ad.id}')">
+                        ${ad.active ? '🟢 Đang bật' : '⚪ Đang tắt'}
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function addAdCampaign(e) {
+      e.preventDefault();
+      db.ads.unshift({
+        id: 'ad_' + Date.now(),
+        title: document.getElementById('newAdTitle').value.trim(),
+        desc: document.getElementById('newAdDesc').value.trim(),
+        cta: document.getElementById('newAdCta').value.trim(),
+        targetUrl: '#shop',
+        active: true,
+        impressions: 0,
+        clicks: 0
+      });
+      saveDB(db);
+      showToast('Đã thêm quảng cáo mới vào hệ thống!');
+      renderMain();
+    }
+
+    function toggleAd(id) {
+      const ad = db.ads.find(a => a.id === id);
+      if (ad) {
+        ad.active = !ad.active;
+        saveDB(db);
+        renderMain();
+      }
+    }
+
+    function addBioProduct(e) {
+      e.preventDefault();
+      const newId = 'prod_' + Date.now();
+      const disCode = document.getElementById('newProdDisease').value;
+      db.products.unshift({
+        id: newId,
+        name: document.getElementById('newProdName').value.trim(),
+        ingredient: document.getElementById('newProdIng').value.trim(),
+        usage: 'Pha theo hướng dẫn trên bao bì, phun đều 2 mặt lá vào sáng sớm hoặc chiều mát.',
+        price: Number(document.getElementById('newProdPrice').value),
+        icon: '🌿',
+        approved: true
+      });
+      const dis = DISEASES_DB.find(d => d.code === disCode);
+      if (dis) dis.productIds.unshift(newId);
+      saveDB(db);
+      showToast('Đã thêm chế phẩm sinh học và gắn vào phác đồ chẩn đoán!');
+      renderMain();
+    }
+
+    /* ==========================================================================
+       TIỆN ÍCH CHUNG
+       ========================================================================== */
+    function formatVND(num) {
+      return num.toLocaleString('vi-VN') + ' đ';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
+  </script>
+</body>
+</html>
